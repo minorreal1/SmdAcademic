@@ -3,99 +3,20 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from "react";
-import {
-  Search,
-  Dna,
-  FlaskConical,
-  Atom,
-  Calculator,
-  Cpu,
-  Library,
-  HardDriveDownload,
-  BookOpen,
-  BadgeCheck,
-  Building2,
-  GraduationCap,
-  XCircle,
-  ChevronDown,
-  ExternalLink,
-  ArrowLeft,
-  MoreVertical,
-  Mic,
-  Copyright,
-  Instagram,
-  Mail,
-  Facebook,
-  Settings,
-  Plus,
-  Trash2,
-  Edit2,
-  Save,
-  RotateCcw,
-  Moon,
-  Sun,
-} from "lucide-react";
+import React, { useState, useEffect, useRef } from "react";
+import brandLogo from "./data/icon/SmdAcademic.png";
+import { Search, ArrowUpRight, Menu, X, CalendarDays, Dna, FlaskConical, Atom,
+  Calculator, Library, BookOpen, GraduationCap, Instagram, Mail, Moon, Sun, Cpu, Bookmark,
+  Globe, Languages, Palette, HeartPulse } from "lucide-react";
 
 import { mathLinks, physicsLinks, chemistryLinks, biologyLinks, englishLinks } from "./data/externalLinks";
 import { portfolioLinks } from "./data/portfolioLinks";
 import { sourceLinks } from "./data/sourceLinks";
-import { motion, AnimatePresence } from "motion/react";
+import { approvedActivities, ActivityCategory, ActivityGrade, ActivityDiscipline } from "./data/activities";
 
-interface ExamSourceLogoProps {
-  logoUrl?: string;
-  title: string;
-  shortName: string;
-}
-
-function ExamSourceLogo({ logoUrl, title, shortName }: ExamSourceLogoProps) {
-  const [imageError, setImageError] = useState(false);
-  useEffect(() => { setImageError(false); }, [logoUrl]);
-
-  // Parse Drive direct link
-  const getGoogleDriveDirectLink = (url: string | undefined): string | null => {
-    if (!url) return null;
-    const trimmed = url.trim();
-    if (!trimmed) return null;
-    const match = trimmed.match(/(?:id=|\/d\/|folders\/)([a-zA-Z0-9-_]{25,50})/);
-    if (match && match[1]) {
-      return `https://lh3.googleusercontent.com/d/${match[1]}=w1000`;
-    }
-    if (trimmed.startsWith('http://') || trimmed.startsWith('https://') || trimmed.startsWith('data:image')) {
-      return trimmed;
-    }
-    return null;
-  };
-
-  const directLink = logoUrl ? getGoogleDriveDirectLink(logoUrl) : null;
-
-  if (directLink && !imageError) {
-    return (
-      <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl p-[1.5px] bg-gradient-to-r from-[#09D1C7] to-[#46DFB1] dark:from-[#FF00FF] dark:to-[#FF0000] shadow-sm transition-transform duration-300">
-        <img
-          src={directLink}
-          alt={title}
-          referrerPolicy="no-referrer"
-          className="w-full h-full rounded-xl object-contain bg-white p-1"
-          onError={() => setImageError(true)}
-        />
-      </div>
-    );
-  }
-
-  return (
-    <>
-      {shortName === "Math" && <Calculator className="w-12 h-12 sm:w-14 sm:h-14" />}
-      {shortName === "Phys" && <Atom className="w-12 h-12 sm:w-14 sm:h-14" />}
-      {shortName === "Chem" && <FlaskConical className="w-12 h-12 sm:w-14 sm:h-14" />}
-      {shortName === "Bio" && <Dna className="w-12 h-12 sm:w-14 sm:h-14" />}
-      {shortName === "Eng" && <BookOpen className="w-12 h-12 sm:w-14 sm:h-14" />}
-    </>
-  );
-}
 
 export default function App() {
-  const [localExternalLinks, setLocalExternalLinks] = useState<any[]>([
+  const [localExternalLinks] = useState<any[]>([
     ...mathLinks.map(l => ({ ...l, category: "คณิตศาสตร์" })),
     ...physicsLinks.map(l => ({ ...l, category: "ฟิสิกส์" })),
     ...chemistryLinks.map(l => ({ ...l, category: "เคมี" })),
@@ -103,10 +24,7 @@ export default function App() {
     ...englishLinks.map(l => ({ ...l, category: "ภาษาอังกฤษ" }))
   ]);
 
-  const [isManageModalOpen, setIsManageModalOpen] = useState(false);
-  const [editingLink, setEditingLink] = useState<any | null>(null);
-
-  const [localSourceLinks, setLocalSourceLinks] = useState<any[]>(sourceLinks);
+  const [localSourceLinks] = useState<any[]>(sourceLinks);
 
   function getGoogleDriveDirectLink(url: string | undefined): string | null {
     if (!url) return null;
@@ -123,13 +41,55 @@ export default function App() {
     return null;
   }
 
-  const [currentView, setCurrentView] = useState<
-    "home" | "exams" | "source" | "about" | "more-exams" | "portfolio"
-  >("home");
+  type View = "home" | "exams" | "source" | "about" | "portfolio" | "activities";
+  const readView = (): View => {
+    const name = window.location.hash.slice(1).split("?")[0];
+    return ["exams", "source", "about", "portfolio", "activities"].includes(name) ? name as View : "home";
+  };
+  const [currentView, setCurrentView] = useState<View>(readView);
+  const previousView = useRef(currentView);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (previousView.current !== currentView) {
+      previousView.current = currentView;
+      document.querySelector<HTMLElement>("#main-content h1")?.focus({preventScroll:true});
+    }
+  }, [currentView]);
+  const [bookmarks,setBookmarks] = useState<string[]>(()=>{
+    try {
+      const data: unknown = JSON.parse(localStorage.getItem("smd-academic-bookmarks-v1") || "[]");
+      return Array.isArray(data) ? data.filter((v):v is string=>typeof v==="string" && /^(exam|source):[a-zA-Z0-9_-]+$/.test(v)) : [];
+    } catch {return []}
+  });
+  const [examSavedOnly,setExamSavedOnly] = useState(false);
+  const [sourceSavedOnly,setSourceSavedOnly] = useState(false);
+  useEffect(()=>{
+    try {localStorage.setItem("smd-academic-bookmarks-v1",JSON.stringify(bookmarks));} catch {/* session-only */}
+  },[bookmarks]);
+  const toggleBookmark=(key:string)=>setBookmarks(prev=>prev.includes(key)?prev.filter(v=>v!==key):[...prev,key]);
+  const bookmarkButton=(key:string,title:string)=><button type="button" className="bookmark-button" aria-pressed={bookmarks.includes(key)} aria-label={(bookmarks.includes(key)?"นำออกจากรายการที่บันทึก: ":"บันทึก: ")+title} onClick={()=>toggleBookmark(key)} title={bookmarks.includes(key)?"นำออกจากรายการที่บันทึก":"บันทึกไว้ในเครื่อง"}><Bookmark size={19} fill={bookmarks.includes(key)?"currentColor":"none"}/></button>;
+
+  const [examSearch, setExamSearch] = useState("");
+  const [sourceSubject, setSourceSubject] = useState("All");
+  const [activitySearch, setActivitySearch] = useState("");
+  const [activityGrade, setActivityGrade] = useState("All");
+  const [activityCategory, setActivityCategory] = useState("All");
+  const [activityDiscipline,setActivityDiscipline] = useState("All");
+  const [activityDeadline, setActivityDeadline] = useState("All");
+  const goTo = (view: View) => {
+    setCurrentView(view);
+    setIsMobileMenuOpen(false);
+    if (window.location.hash !== '#' + view) window.location.hash = view;
+    window.scrollTo({top: 0, behavior: "instant"});
+  };
+  useEffect(() => {
+    const handleHash = () => { setCurrentView(readView()); setIsMobileMenuOpen(false); window.scrollTo(0, 0); };
+    window.addEventListener("hashchange", handleHash);
+    return () => window.removeEventListener("hashchange", handleHash);
+  }, []);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
-  const [sourceType, setSourceType] = useState<"All" | "Official" | "Unofficial">("All");
   const [selectedSourceFilter, setSelectedSourceFilter] = useState("ทั้งหมด");
   const [selectedExamType, setSelectedExamType] = useState<string>("All");
   const [portfolioSearch, setPortfolioSearch] = useState("");
@@ -200,10 +160,10 @@ export default function App() {
   const filteredPortfolioLinks = portfolioLinks.filter((link) => {
     const matchesSearch =
       portfolioSearch === "" ||
-      (link.ownerName && link.ownerName.toLowerCase().includes(portfolioSearch.toLowerCase())) ||
-      (link.ownerFullName && link.ownerFullName.toLowerCase().includes(portfolioSearch.toLowerCase())) ||
-      (link.targetFacultyAndUni && link.targetFacultyAndUni.toLowerCase().includes(portfolioSearch.toLowerCase())) ||
-      link.tags.some(tag => tag.toLowerCase().includes(portfolioSearch.toLowerCase()));
+      (link.ownerName && link.ownerName.toLowerCase().includes(portfolioSearch.trim().toLowerCase())) ||
+      (link.ownerFullName && link.ownerFullName.toLowerCase().includes(portfolioSearch.trim().toLowerCase())) ||
+      (link.targetFacultyAndUni && link.targetFacultyAndUni.toLowerCase().includes(portfolioSearch.trim().toLowerCase())) ||
+      link.tags.some(tag => tag.toLowerCase().includes(portfolioSearch.trim().toLowerCase()));
 
     const matchesTag =
       selectedPortfolioTag === "All" ||
@@ -214,1106 +174,159 @@ export default function App() {
 
   const examTypes = [
     "All",
+    "NETSAT",
     "สอวน. (POSN)",
-    "TCAS / A-Level",
+    "A-Level",
     "อื่น ๆ",
   ];
 
+  const subjects = [
+    {name:"คณิตศาสตร์", abbr:"MATH", icon:Calculator, tone:"math", aliases:["คณิต","คณิตศาสตร์","math"]},
+    {name:"ฟิสิกส์", abbr:"PHYS", icon:Atom, tone:"physics", aliases:["ฟิสิกส์","physics","phys"]},
+    {name:"เคมี", abbr:"CHEM", icon:FlaskConical, tone:"chemistry", aliases:["เคมี","chemistry","chem"]},
+    {name:"ชีววิทยา", abbr:"BIO", icon:Dna, tone:"biology", aliases:["ชีวะ","ชีววิทยา","bio","biology"]},
+    {name:"ภาษาอังกฤษ", abbr:"ENG", icon:BookOpen, tone:"english", aliases:["อังกฤษ","ภาษาอังกฤษ","eng","english"]},
+  ];
+  const learningSubjects = [
+    ...subjects,
+    {name:"ภาษาไทย", abbr:"THAI", icon:Languages, tone:"", aliases:["ไทย","ภาษาไทย","thai"]},
+    {name:"สังคมศึกษา", abbr:"SOC", icon:Globe, tone:"", aliases:["สังคม","สังคมศึกษา","social"]},
+    {name:"เทคโนโลยีและคอมพิวเตอร์", abbr:"TECH", icon:Cpu, tone:"", aliases:["เทคโนโลยี","คอมพิวเตอร์","วิทยาการคำนวณ","technology","coding","computer science"]},
+    {name:"ศิลปะและการออกแบบ", abbr:"ART", icon:Palette, tone:"", aliases:["ศิลปะ","การออกแบบ","art","design"]},
+    {name:"สุขศึกษาและสุขภาพ", abbr:"HEALTH", icon:HeartPulse, tone:"", aliases:["สุขศึกษา","สุขภาพ","health"]},
+  ];
+  const normalize = (s: string) => s.normalize("NFKC").toLowerCase().trim().replace(/[\s.\-_]/g,"")
+    .replace(/เน็ตแซต|เน็ตแซท/g,"netsat").replace(/\bposn\b/g,"สอวน");
+  const match = (q: string, values: (string | undefined)[]) => normalize(q) === "" ||
+    normalize(values.filter(Boolean).join(" ")).includes(normalize(q));
+  function examKind(link: any) {
+    if (link.examTypes?.length) return link.examTypes[0];
+    const title = normalize(link.title);
+    if (title.includes("netsat")) return "NETSAT";
+    if (title.includes("สอวน") || title.includes("posn")) return "สอวน. (POSN)";
+    if (title.includes("alevel")) return "A-Level";
+    return "อื่น ๆ";
+  }
   const filteredExternalLinks = localExternalLinks.filter((link) => {
-    return link.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-           link.description.toLowerCase().includes(searchTerm.toLowerCase());
+    const subject = subjects.find(s => s.name === link.category);
+    return (!examSavedOnly || bookmarks.includes("exam:"+link.id)) && match(examSearch,[link.title,link.description,link.category,...(subject?.aliases || []),...(link.tags || []),examKind(link)]) &&
+      (selectedCategory === "All" || link.category === selectedCategory || link.category === "รวมทุกวิชา") &&
+      (selectedExamType === "All" || examKind(link) === selectedExamType);
   });
-
   const filteredSourceLinks = localSourceLinks.filter((link) => {
-    const matchesSearch = link.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-           link.description.toLowerCase().includes(searchTerm.toLowerCase());
-    
-    if (!matchesSearch) return false;
-
-    if (selectedSourceFilter === "ทั้งหมด") return true;
-    if (selectedSourceFilter === "สรุปเนื้อหา") {
-      return link.tags?.some(tag => tag.includes("สรุป"));
-    }
-    if (selectedSourceFilter === "แบบฝึกหัด") {
-      return link.tags?.some(tag => tag.toLowerCase().includes("mock") || tag.includes("จำลอง") || tag.includes("ข้อสอบ") || tag.includes("แบบฝึกหัด"));
-    }
-
-    return true;
+    const tags: string[] = link.tags || [];
+    const matching = learningSubjects.filter(s => tags.some(t => s.aliases.some(alias=>normalize(alias)===normalize(t))));
+    const typeMatch = selectedSourceFilter === "ทั้งหมด" ||
+      (selectedSourceFilter === "สรุปเนื้อหา" && tags.some(t => t.includes("สรุป"))) ||
+      (selectedSourceFilter === "แบบฝึกหัด" && tags.some(t => /mock|จำลอง|ข้อสอบ|แบบฝึกหัด/i.test(t)));
+    return (!sourceSavedOnly || bookmarks.includes("source:"+link.id)) && typeMatch && (sourceSubject === "All" || matching.some(s => s.name === sourceSubject)) &&
+      match(searchTerm,[link.title,link.description,...tags,...matching.flatMap(s=>s.aliases)]);
   });
-
+  const navs: {id: View; label:string; en:string}[] = [
+    {id:"home",label:"หน้าหลัก",en:"Home"},{id:"exams",label:"ข้อสอบ",en:"Exams"},
+    {id:"source",label:"แหล่งเรียนรู้",en:"Sources"},{id:"activities",label:"กิจกรรม",en:"Activities"},{id:"portfolio",label:"พอร์ตตัวอย่าง",en:"Portfolio"},
+    {id:"about",label:"เกี่ยวกับเรา",en:"About"},
+  ];
+  const activityCategories: ActivityCategory[] = ["การแข่งขัน","ค่าย","ทุนการศึกษา","กิจกรรมวิชาการ","อื่น ๆ"];
+  const activityDisciplines: ActivityDiscipline[] = ["วิทยาศาสตร์และคณิตศาสตร์","แพทยศาสตร์และสุขภาพ","เทคโนโลยีและวิศวกรรม","ภาษาและมนุษยศาสตร์","สังคมศาสตร์","ธุรกิจและเศรษฐศาสตร์","ศิลปะและการออกแบบ","สหวิทยาการ"];
+  const activityGrades: ActivityGrade[] = ["ม.1","ม.2","ม.3","ม.4","ม.5","ม.6"];
+  const deadlineTime = (value:string|undefined) => {const t=value?Date.parse(value):NaN;return Number.isFinite(t)?t:null;};
+  const activeActivities = approvedActivities.filter(a=>a.status==="published");
+  const filteredActivities = activeActivities.filter(a=>{
+    const timestamp=deadlineTime(a.deadline);
+    const dateKnown = timestamp!==null;
+    const open = timestamp!==null && timestamp >= Date.now();
+    return match(activitySearch,[a.title,a.organizer,a.description,a.category,a.discipline,...a.grades]) &&
+      (activityGrade==="All"||a.grades.includes(activityGrade as ActivityGrade)) &&
+      (activityCategory==="All"||a.category===activityCategory) &&
+      (activityDiscipline==="All"||a.discipline===activityDiscipline) &&
+      (activityDeadline==="All"||(activityDeadline==="open"&&open)||(activityDeadline==="unknown"&&!dateKnown)||(activityDeadline==="closed"&&dateKnown&&!open));
+  }).sort((a,b)=>{const x=deadlineTime(a.deadline),y=deadlineTime(b.deadline);return x===null?(y===null?0:1):y===null?-1:x-y;});
+  const thaiDate = (value:string) => new Intl.DateTimeFormat("th-TH",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Bangkok"}).format(new Date(value));
+  const number = (v:number) => String(v).padStart(2,"0");
+  const subjectCounts = (name:string) => localExternalLinks.filter(l=>l.category===name).length;
+  const safeUrl = (value:string) => /^https?:\/\//i.test(value.trim()) ? value.trim() : undefined;
+  const domain = (url:string) => { try {return new URL(url.trim()).hostname.replace(/^www\./,"");} catch {return "ลิงก์ภายนอก";} };
+  const renderSearch = (value:string, change:(s:string)=>void, label:string) => (
+    <div className="search-field"><Search size={20} aria-hidden/><input aria-label={label} type="search" placeholder={label} value={value} onChange={e=>change(e.target.value)}/>{value && <button aria-label="ล้างคำค้นหา" className="icon-button" onClick={()=>change("")}><X size={19}/></button>}</div>
+  );
+  const filter = (label:string, value:string, items:{value:string;label:string}[], set:(v:string)=>void) => (
+    <fieldset className="filter-field"><legend>{label}</legend><div className="filter-options">{items.map(i=><button key={i.value} type="button" className="filter-chip" aria-pressed={value===i.value} onClick={()=>set(i.value)}>{i.label}</button>)}</div></fieldset>
+  );
+  const renderHeading = (kicker:string,title:string,desc:string) => (
+    <div className="page-heading"><div className="eyebrow">{kicker}</div><h1 tabIndex={-1}>{title}</h1><p>{desc}</p></div>
+  );
+  const empty = (reset:()=>void) => <div className="empty-state"><Search size={28}/><h2>ไม่พบรายการที่ตรงกับการค้นหา</h2><p>ลองใช้คำค้นหาอื่นหรือล้างตัวกรอง</p><button className="secondary-button" onClick={reset}>ล้างตัวกรองทั้งหมด</button></div>;
+  const subjectChoices = [{value:"All",label:"ทุกวิชา"},...subjects.map(s=>({value:s.name,label:s.name}))];
+  const learningChoices = [{value:"All",label:"ทุกวิชา"},...learningSubjects.map(s=>({value:s.name,label:s.name}))];
+  const routeItems = [
+    {id:"exams" as View, en:"EXAM ARCHIVE",title:"คลังข้อสอบ",desc:"ข้อสอบและเฉลยจากแหล่งต่าง ๆ สำหรับทบทวนก่อนสอบ",count:localExternalLinks.length,icon:Library},
+    {id:"source" as View,en:"LEARNING RESOURCES",title:"แหล่งเรียนรู้",desc:"สรุปเนื้อหา แบบฝึกหัด และช่องทางเรียนเพิ่มเติม",count:localSourceLinks.length,icon:BookOpen},
+    {id:"activities" as View,en:"ACADEMIC ACTIVITIES",title:"กิจกรรมและการแข่งขัน",desc:"โอกาสเข้าร่วมกิจกรรมและการแข่งขันจาก SMD Academic",count:activeActivities.length,icon:CalendarDays},
+    {id:"portfolio" as View,en:"STUDENT PORTFOLIOS",title:"พอร์ตตัวอย่าง",desc:"ผลงานรุ่นพี่จากหลากหลายสาขาและมหาวิทยาลัย",count:portfolioLinks.length,icon:GraduationCap},
+  ];
   return (
-    <div className="min-h-screen flex flex-col relative overflow-hidden">
-      {/* Background Decorative Elements */}
-      <div className="fixed inset-0 z-[-1] pointer-events-none select-none flex justify-center">
-        {/* Vertical Watermark Text (Visible on wide screens) */}
-      </div>
-
-      {/* Header */}
-      <header className="sticky top-0 z-50 bg-[#EEECEC] dark:bg-[#0a0a0a] border-b border-neutral-200/50 dark:border-neutral-900/50 transition-colors">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-20">
-            <div className="flex items-center gap-4">
-              <div className="flex flex-col">
-                <h1 className="font-bold text-2xl leading-none transition-colors">
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#09D1C7] to-[#46DFB1] dark:from-[#FF00FF] dark:to-[#FF0000]">Smd</span>{" "}
-                  <span className="text-neutral-900 dark:text-white">Academic</span>
-                </h1>
-                <p className="text-sm font-semibold text-neutral-700 dark:text-neutral-400 transition-colors mt-0.5">
-                  Hope and Dream
-                </p>
-              </div>
-            </div>
-
-            <div className="hidden sm:flex items-center gap-4">
-              <button
-                onClick={() => setCurrentView("home")}
-                className={`text-sm font-bold transition-colors ${currentView === "home" ? "text-neutral-700 dark:text-neutral-100" : "text-neutral-700 hover:text-neutral-700 dark:text-neutral-400 dark:hover:text-neutral-100"}`}
-              >
-                Home
-              </button>
-              <button
-                onClick={() => setCurrentView("exams")}
-                className={`text-sm font-bold transition-colors ${currentView === "exams" ? "text-neutral-700 dark:text-neutral-100" : "text-neutral-700 hover:text-neutral-700 dark:text-neutral-400 dark:hover:text-neutral-100"}`}
-              >
-                Exams
-              </button>
-              <button
-                onClick={() => setCurrentView("source")}
-                className={`text-sm font-bold transition-colors ${currentView === "source" ? "text-neutral-700 dark:text-neutral-100" : "text-neutral-700 hover:text-neutral-700 dark:text-neutral-400 dark:hover:text-neutral-100"}`}
-              >
-                Source
-              </button>
-              <button
-                onClick={() => setCurrentView("portfolio")}
-                className={`text-sm font-bold transition-colors ${currentView === "portfolio" ? "text-neutral-700 dark:text-neutral-100" : "text-neutral-700 hover:text-neutral-700 dark:text-neutral-400 dark:hover:text-neutral-100"}`}
-              >
-                Portfolio
-              </button>
-              <button
-                onClick={() => setCurrentView("about")}
-                className={`text-sm font-bold transition-colors ${currentView === "about" ? "text-neutral-700 dark:text-neutral-100" : "text-neutral-700 hover:text-neutral-700 dark:text-neutral-400 dark:hover:text-neutral-100"}`}
-              >
-                About Us
-              </button>
-              <button
-                onClick={() => setIsDarkMode(!isDarkMode)}
-                className="p-2 text-neutral-700 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100 transition-colors rounded-full hover:bg-neutral-100 dark:hover:bg-neutral-800 ml-2"
-                aria-label="Toggle dark mode"
-              >
-                {isDarkMode ? <Sun size={20} /> : <Moon size={20} />}
-              </button>
-            </div>
-
-            <div className="flex sm:hidden items-center gap-2">
-              <button
-                onClick={() => setIsDarkMode(!isDarkMode)}
-                className="p-2 text-neutral-700 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100 transition-colors rounded-full hover:bg-neutral-100 dark:hover:bg-neutral-800"
-                aria-label="Toggle dark mode"
-              >
-                {isDarkMode ? <Sun size={20} /> : <Moon size={20} />}
-              </button>
-              <button
-                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                className="p-2 text-neutral-700 hover:text-neutral-700 dark:text-neutral-400 dark:hover:text-neutral-100 transition-colors rounded-full hover:bg-neutral-100 dark:hover:bg-neutral-800"
-                aria-label="Toggle mobile menu"
-              >
-                <MoreVertical size={28} />
-              </button>
-            </div>
-          </div>
+    <div className="academic-app">
+      <a className="skip-link" href="#main-content" onClick={e=>{e.preventDefault();document.getElementById("main-content")?.focus();}}>ข้ามไปยังเนื้อหา</a>
+      <header className="site-header" onKeyDown={e=>{if(e.key==="Escape"&&isMobileMenuOpen){e.preventDefault();setIsMobileMenuOpen(false);menuButton.current?.focus();}}}>
+        <div className="header-inner">
+          <button className="brand" onClick={()=>goTo("home")} aria-label="SMD Academic หน้าหลัก"><img src={brandLogo} className="brand-logo" alt="" aria-hidden/><span><strong>SMD Academic</strong><small>Hope and Dream</small></span></button>
+          <nav aria-label="เมนูหลัก" className="desktop-nav">{navs.map(n=><a href={"#"+n.id} key={n.id} aria-current={currentView===n.id?"page":undefined} onClick={e=>{e.preventDefault();goTo(n.id);}}>{n.label}</a>)}</nav>
+          <div className="header-actions"><button className="icon-button theme-button" onClick={()=>setIsDarkMode(!isDarkMode)} aria-label={isDarkMode?"เปิดโหมดสว่าง":"เปิดโหมดมืด"}>{isDarkMode?<Sun size={21}/>:<Moon size={21}/>}</button><button ref={menuButton} className="icon-button mobile-menu" aria-label={isMobileMenuOpen?"ปิดเมนู":"เปิดเมนู"} aria-expanded={isMobileMenuOpen} aria-controls="mobile-navigation" onClick={()=>setIsMobileMenuOpen(!isMobileMenuOpen)}>{isMobileMenuOpen?<X/>:<Menu/>}</button></div>
         </div>
-
-        {/* Mobile Nav Menu */}
-        <AnimatePresence>
-          {isMobileMenuOpen && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              className="sm:hidden border-t border-neutral-200/50 dark:border-neutral-900/50 bg-[#EEECEC] dark:bg-[#0a0a0a] overflow-hidden"
-            >
-              <div className="px-4 py-4 flex flex-col gap-4">
-                <button
-                  onClick={() => {
-                    setCurrentView("home");
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className={`text-left text-base font-medium transition-colors ${currentView === "home" ? "text-neutral-700 dark:text-neutral-300" : "text-neutral-700 dark:text-neutral-400"}`}
-                >
-                  Home
-                </button>
-                <button
-                  onClick={() => {
-                    setCurrentView("source");
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className={`text-left text-base font-medium transition-colors ${currentView === "source" ? "text-neutral-700 dark:text-neutral-300" : "text-neutral-700 dark:text-neutral-400"}`}
-                >
-                  Source
-                </button>
-                <button
-                  onClick={() => {
-                    setCurrentView("exams");
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className={`text-left text-base font-medium transition-colors ${currentView === "exams" ? "text-neutral-700 dark:text-neutral-300" : "text-neutral-700 dark:text-neutral-400"}`}
-                >
-                  Exams
-                </button>
-                <button
-                  onClick={() => {
-                    setCurrentView("portfolio");
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className={`text-left text-base font-medium transition-colors ${currentView === "portfolio" ? "text-neutral-700 dark:text-neutral-300" : "text-neutral-700 dark:text-neutral-400"}`}
-                >
-                  Portfolio
-                </button>
-                <button
-                  onClick={() => {
-                    setCurrentView("about");
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className={`text-left text-base font-medium transition-colors ${currentView === "about" ? "text-neutral-700 dark:text-neutral-300" : "text-neutral-700 dark:text-neutral-400"}`}
-                >
-                  About Us
-                </button>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {isMobileMenuOpen&&<nav id="mobile-navigation" className="mobile-nav" aria-label="เมนูมือถือ">{navs.map(n=><a href={"#"+n.id} key={n.id} aria-current={currentView===n.id?"page":undefined} onClick={e=>{e.preventDefault();goTo(n.id);}}>{n.label}<span>{n.en}</span></a>)}</nav>}
       </header>
-
-      {/* Main Content */}
-      <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 flex flex-col gap-8">
-        <AnimatePresence mode="wait">
-          {currentView === "home" && (
-            <motion.section
-              key="home"
-              initial={{ opacity: 0, y: 10, filter: "blur(5px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              exit={{ opacity: 0, y: -10, filter: "blur(5px)" }}
-              transition={{ duration: 0.3, ease: "easeOut" }}
-              className="flex flex-col items-center justify-start w-[100vw] relative left-1/2 -translate-x-1/2 -mt-8 min-h-[70vh]"
-            >
-              {/* Top Section */}
-              <div className="w-[100vw] relative left-1/2 -translate-x-1/2 bg-transparent dark:bg-transparent text-neutral-700 dark:text-white pt-24 pb-8 flex flex-col items-center z-[40]">
-                {/* Removed Ambient Background Glow Container for minimal look */}
-
-                <div className="text-center px-4 max-w-3xl mx-auto flex flex-col items-center gap-6 relative z-[30] w-full">
-                  <h2 className="text-3xl md:text-5xl font-bold tracking-tight leading-tight text-neutral-700 dark:text-white">
-                    ยินดีต้อนรับเข้าสู่{" "}<br className="md:hidden" />
-                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#09D1C7] to-[#46DFB1] dark:from-[#FF00FF] dark:to-[#FF0000] whitespace-nowrap">
-                      SMD ACADEMIC
-                    </span>
-                  </h2>
-                  <p className="text-lg text-neutral-700 dark:text-white/90 max-w-xl">
-                    Knowledge Hub For the New Era <br /> "Wisdom Grow With Study"
-                  </p>
-                </div>
-              </div>
-
-              {/* Bottom Section */}
-              <div className="w-[100vw] relative left-1/2 -translate-x-1/2 bg-transparent dark:bg-transparent text-neutral-700 dark:text-white pt-10 pb-24 mt-auto z-[30] flex flex-col items-center">
-                {/* Removed Ambient Background Glow Container for minimal look */}
-
-                <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 flex flex-col gap-12 text-left relative z-10">
-                  <div className="flex flex-col gap-3">
-                    <h3 className="text-2xl font-bold flex items-center gap-2 text-transparent bg-clip-text bg-gradient-to-r from-[#09D1C7] to-[#46DFB1] dark:from-[#FF00FF] dark:to-[#FF0000]">
-                      <span className="inline-block text-transparent bg-clip-text bg-gradient-to-r from-[#09D1C7] to-[#46DFB1] dark:from-[#FF00FF] dark:to-[#FF0000] text-3xl font-normal -rotate-12 transform">✦</span>
-                      Exams
-                    </h3>
-                    <p className="text-neutral-700 dark:text-white/90 text-lg leading-relaxed mb-2">
-                      รวบรวมข้อสอบจากเเหล่งข้อสอบต่างๆ เพื่อเป็นที่ฝึกฝนทบทวนความรู้ของทุกคน สำหรับการเตรียมความพร้อมก่อนสอบสนามต่างๆ
-                    </p>
-                    <button
-                      onClick={() => setCurrentView("exams")}
-                      className="mt-1 w-fit px-8 py-3 bg-neutral-200 dark:bg-[#f8f9fa]/10 text-neutral-700 dark:text-white border border-neutral-300 dark:border-white/20 hover:bg-neutral-300 dark:hover:bg-[#f8f9fa]/20 rounded-xl font-medium transition-colors shadow-sm active:scale-95"
-                    >
-                      เริ่มค้นหาข้อสอบ
-                    </button>
-                  </div>
-
-                  {/* Infinite Scroll Carousel */}
-                  <div className="w-[100vw] relative left-1/2 -translate-x-1/2 bg-transparent py-4 flex items-center justify-center my-8 overflow-hidden">
-                    <div className="w-full inline-flex flex-nowrap overflow-hidden">
-                      <ul className="flex items-center justify-center md:justify-start [&_li]:mx-4 sm:[&_li]:mx-8 [&_li]:text-xs sm:[&_li]:text-base [&_li]:font-black [&_li]:text-transparent [&_li]:bg-clip-text [&_li]:bg-gradient-to-r [&_li]:from-[#09D1C7] [&_li]:via-[#28D8B9] [&_li]:to-[#46DFB1] dark:[&_li]:from-[#FF00FF] dark:[&_li]:via-[#FF007F] dark:[&_li]:to-[#FF0000] [&_li]:whitespace-nowrap [&_li]:tracking-widest animate-infinite-scroll w-max">
-                        <li>POSN</li>
-                        <li>TCAS</li>
-                        <li>NETSAT</li>
-                        <li>A-LEVEL</li>
-                        <li>TGAT</li>
-                        <li>TPAT</li>
-                        <li>สอวน</li>
-                        <li>IJSO</li>
-                        <li>POSN</li>
-                        <li>TCAS</li>
-                        <li>NETSAT</li>
-                        <li>A-LEVEL</li>
-                        <li>TGAT</li>
-                        <li>TPAT</li>
-                        <li>สอวน</li>
-                        <li>IJSO</li>
-                        {/* Duplicated for seamless looping */}
-                        <li aria-hidden="true">POSN</li>
-                        <li aria-hidden="true">TCAS</li>
-                        <li aria-hidden="true">NETSAT</li>
-                        <li aria-hidden="true">A-LEVEL</li>
-                        <li aria-hidden="true">TGAT</li>
-                        <li aria-hidden="true">TPAT</li>
-                        <li aria-hidden="true">สอวน</li>
-                        <li aria-hidden="true">IJSO</li>
-                        <li aria-hidden="true">POSN</li>
-                        <li aria-hidden="true">TCAS</li>
-                        <li aria-hidden="true">NETSAT</li>
-                        <li aria-hidden="true">A-LEVEL</li>
-                        <li aria-hidden="true">TGAT</li>
-                        <li aria-hidden="true">TPAT</li>
-                        <li aria-hidden="true">สอวน</li>
-                        <li aria-hidden="true">IJSO</li>
-                      </ul>
-                    </div>
-                  </div>
-                  
-                  <div className="flex flex-col gap-3">
-                    <h3 className="text-2xl font-bold flex items-center gap-2 text-transparent bg-clip-text bg-gradient-to-r from-[#09D1C7] to-[#46DFB1] dark:from-[#FF00FF] dark:to-[#FF0000]">
-                      <span className="inline-block text-transparent bg-clip-text bg-gradient-to-r from-[#09D1C7] to-[#46DFB1] dark:from-[#FF00FF] dark:to-[#FF0000] text-3xl font-normal -rotate-12 transform">✦</span>
-                      Sources
-                    </h3>
-                    <p className="text-neutral-700 dark:text-white/90 text-lg leading-relaxed mb-2">
-                      รวบรวมเเหล่งเเบบฝึกหัดเเละเเหล่งเนื้อหาสรุปวิชาต่างๆ เพื่อเรียนรู้ได้ง่ายมากขึ้น 
-                    </p>
-                    <button
-                      onClick={() => setCurrentView("source")}
-                      className="mt-1 w-fit px-8 py-3 bg-neutral-200 dark:bg-[#f8f9fa]/10 text-neutral-700 dark:text-white border border-neutral-300 dark:border-white/20 hover:bg-neutral-300 dark:hover:bg-[#f8f9fa]/20 rounded-xl font-medium transition-colors shadow-sm active:scale-95"
-                    >
-                      ไปหน้า Sources
-                    </button>
-                  </div>
-
-                  <div className="flex flex-col gap-3">
-                    <h3 className="text-2xl font-bold flex items-center gap-2 text-transparent bg-clip-text bg-gradient-to-r from-[#09D1C7] to-[#46DFB1] dark:from-[#FF00FF] dark:to-[#FF0000]">
-                      <span className="inline-block text-transparent bg-clip-text bg-gradient-to-r from-[#09D1C7] to-[#46DFB1] dark:from-[#FF00FF] dark:to-[#FF0000] text-3xl font-normal -rotate-12 transform">✦</span>
-                      Portfolio
-                    </h3>
-                    <p className="text-neutral-700 dark:text-white/90 text-lg leading-relaxed mb-2">
-                      รวบรวมเเฟ้มสะสมผลงานของพี่ๆ เพื่อเเบ่งปันไอเดีย ข้อมูล เป็นเเนวทางในการเก็บพอร์ตฟอลิโอในระบบ Tcasfolio สำหรับการยื่นมหาลัย
-                    </p>
-                    <button
-                      onClick={() => setCurrentView("portfolio")}
-                      className="mt-1 w-fit px-8 py-3 bg-neutral-200 dark:bg-[#f8f9fa]/10 text-neutral-700 dark:text-white border border-neutral-300 dark:border-white/20 hover:bg-neutral-300 dark:hover:bg-[#f8f9fa]/20 rounded-xl font-medium transition-colors shadow-sm active:scale-95"
-                    >
-                      ดูผลงาน Portfolio
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </motion.section>
-          )}
-
-          {currentView === "about" && (
-            <motion.section
-              key="about"
-              initial={{ opacity: 0, y: 10, filter: "blur(5px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              exit={{ opacity: 0, y: -10, filter: "blur(5px)" }}
-              transition={{ duration: 0.3, ease: "easeOut" }}
-              className="max-w-3xl mx-auto py-20 px-4 sm:px-0 flex flex-col items-center justify-center text-center gap-12 w-full min-h-[60vh] relative z-10"
-            >
-              <div className="flex flex-col gap-2 items-center">
-                <span className="inline-block text-transparent bg-clip-text bg-gradient-to-r from-[#09D1C7] to-[#46DFB1] dark:from-[#FF00FF] dark:to-[#FF0000] text-3xl md:text-5xl mb-4 font-normal -rotate-12 transform">✦</span>
-                <h2 className="text-[1.3rem] sm:text-3xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-neutral-900 to-neutral-500 dark:from-white dark:to-neutral-500 tracking-tight transition-colors whitespace-nowrap">
-                  We Are <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#09D1C7] to-[#46DFB1] dark:from-[#FF00FF] dark:to-[#FF0000]">SMD Academic</span> Team
-                </h2>
-                <h3 className="text-xl md:text-2xl font-semibold text-transparent bg-clip-text bg-gradient-to-r from-[#09D1C7] to-[#46DFB1] dark:from-[#FF00FF] dark:to-[#FF0000] mt-2">
-                  Run by SMD Leadership 44
-                </h3>
-              </div>
-
-              <div className="max-w-2xl w-full text-neutral-700 dark:text-neutral-300 text-lg md:text-xl leading-relaxed flex flex-col gap-6 text-left md:text-center">
-                <p>
-                  พวกเราพร้อมที่จะช่วยทุกๆคน สำหรับการเตรียมความพร้อม
-                  <br className="hidden sm:block" />
-                  การสอบในสนามต่างๆ เเละการศึกษาต่อในระดับอุดมศึกษา
-                </p>
-                <p>
-                  เพราะพวกเราเชื่อว่าปลายทางจุดหมายไม่ได้ยากอย่างที่คิด
-                  <br className="hidden sm:block" />
-                  หากมีเข็มทิศนำทางที่ดี พวกเราพร้อมที่จะเป็นเข็มทิศให้ทุกๆคน
-                </p>
-                <div className="w-full text-center mt-6">
-                  <p className="font-semibold text-xl md:text-2xl text-transparent bg-clip-text bg-gradient-to-r from-[#09D1C7] to-[#46DFB1] dark:from-[#FF00FF] dark:to-[#FF0000] relative inline-block">
-                    Rise while they rest
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex flex-col items-start gap-6 mt-8 pt-10 border-t border-neutral-200/50 dark:border-neutral-800/50 w-full text-left">
-                <h3 className="text-xl font-bold text-neutral-700 dark:text-white">Contact Us</h3>
-                <div className="w-full flex flex-col gap-3 text-left text-neutral-700 dark:text-neutral-400">
-                  <div>
-                    สามารถรายงานปัญหา ข้อเสนอหรือสิ่งที่อยากให้ทำได้ที่นี้ <a href="https://forms.gle/hTcHcqe53K5iifR68" target="_blank" rel="noopener noreferrer" className="text-transparent bg-clip-text bg-gradient-to-r from-[#09D1C7] to-[#46DFB1] dark:from-[#FF00FF] dark:to-[#FF0000] hover:underline font-bold">Feedback</a>
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <div>
-                      <span className="font-bold text-neutral-800 dark:text-neutral-200">Instagram:</span>{" "}
-                      <a href="https://instagram.com/smdacademic" target="_blank" rel="noopener noreferrer" className="hover:text-[#09D1C7] dark:hover:text-[#FF00FF] transition-colors">smdacademic</a>
-                    </div>
-                    <div>
-                      <span className="font-bold text-neutral-800 dark:text-neutral-200">Gmail:</span>{" "}
-                      <a href="mailto:smdacademic44@gmail.com" className="hover:text-[#09D1C7] dark:hover:text-[#FF00FF] transition-colors">smdacademic44@gmail.com</a>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </motion.section>
-          )}
-
-          {currentView === "exams" && (
-            <motion.div
-              key="exams"
-              initial={{ opacity: 0, y: 10, filter: "blur(5px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              exit={{ opacity: 0, y: -10, filter: "blur(5px)" }}
-              transition={{ duration: 0.3, ease: "easeOut" }}
-              className="flex flex-col gap-8 w-full max-w-4xl mx-auto py-8 relative"
-            >
-              {/* Title Section matching Home View */}
-              <div className="text-center px-4 max-w-3xl mx-auto flex flex-col items-center gap-4 mb-4 relative z-10">
-                <h2 className="text-3xl md:text-5xl font-bold tracking-tight leading-tight transition-colors text-neutral-700 dark:text-white">
-                  ค้นหา{" "}
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#09D1C7] to-[#46DFB1] dark:from-[#FF00FF] dark:to-[#FF0000]">
-                    แหล่งข้อสอบ
-                  </span>
-                </h2>
-                <p className="text-md text-neutral-700 dark:text-white/90 max-w-xl transition-colors">
-                  รวบรวมไฟล์หรือช่องทางเเหล่งข้อสอบต่างๆ ครอบคลุมวิชาหลักสำหรับเตรียมความพร้อมก่อนสอบสนามต่างๆ
-                </p>
-              </div>
-
-              {/* Subject Accordions */}
-              <div className="flex justify-between items-center w-full relative z-10 mb-2 px-1">
-                <span className="text-sm text-neutral-700 dark:text-neutral-400">
-                  พบข้อมูลทั้งหมด {filteredExternalLinks.length} รายการ
-                </span>
-              </div>
-              <div className="flex flex-col gap-4 w-full pb-10">
-                {[
-                  { id: "คณิตศาสตร์", name: "คณิตศาสตร์", shortName: "Math" },
-                  { id: "ฟิสิกส์", name: "ฟิสิกส์", shortName: "Phys" },
-                  { id: "เคมี", name: "เคมี", shortName: "Chem" },
-                  { id: "ชีววิทยา", name: "ชีววิทยา", shortName: "Bio" },
-                  { id: "ภาษาอังกฤษ", name: "ภาษาอังกฤษ", shortName: "Eng" },
-                ].map((subject) => {
-                  const isExpanded = selectedCategory === subject.id;
-                  
-                  // Filter the already filtered external links specifically for this subject
-                  const subjectLinks = filteredExternalLinks.filter(link => 
-                     link.category === subject.id || link.category === "รวมทุกวิชา"
-                  );
-
-                  return (
-                    <div key={subject.id} className="w-full bg-transparent border border-transparent rounded-2xl overflow-hidden transition-all duration-300">
-                      <button
-                        onClick={() => setSelectedCategory(isExpanded ? "All" : subject.id)}
-                        className="w-full p-5 sm:p-6 text-left group transition-colors hover:bg-neutral-100/50 dark:hover:bg-neutral-800/20"
-                      >
-                         <div className="w-full flex flex-row items-center justify-between pb-2 relative">
-                           {/* Gradient bottom line under subject title */}
-                           <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#09D1C7] to-[#46DFB1] dark:from-[#FF00FF] dark:to-[#FF0000]" />
-                           <div className="flex items-center gap-4 sm:gap-5">
-                              <div className="flex items-center justify-center w-12 sm:w-16">
-                                <span className="font-mono text-lg sm:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-[#09D1C7] to-[#46DFB1] dark:from-[#FF00FF] dark:to-[#FF0000] transition-all duration-300 group-hover:scale-110">{subject.shortName}</span>
-                              </div>
-                              <span className="text-xl sm:text-2xl font-bold tracking-wide transition-colors text-neutral-700 dark:text-neutral-100 group-hover:text-[#09D1C7] dark:group-hover:text-[#FF00FF]">
-                                {subject.name}
-                              </span>
-                           </div>
-                           <div className="flex items-center gap-3 sm:gap-4">
-                              <ChevronDown className={`w-6 h-6 text-[#09D1C7] dark:text-[#FF00FF] transition-transform duration-300 ${isExpanded ? "rotate-180" : ""}`} />
-                           </div>
-                         </div>
-                      </button>
-
-                      <AnimatePresence initial={false}>
-                        {isExpanded && (
-                          <motion.div
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: "auto", opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            transition={{ duration: 0.3, ease: "easeInOut" }}
-                            className="overflow-hidden"
-                          >
-                            <div className="p-4 sm:p-6 bg-transparent">
-                               {subjectLinks.length === 0 ? (
-                                  <div className="text-center py-10 text-neutral-700 dark:text-neutral-400">
-                                    ไม่พบแหล่งข้อสอบที่ค้นหาในหมวดหมู่นี้
-                                  </div>
-                               ) : (
-                                  <div className="flex flex-col gap-4">
-                                     {subjectLinks.map((link) => (
-                                       <motion.a
-                                         href={link.url}
-                                         target="_blank"
-                                         rel="noopener noreferrer"
-                                         key={link.id}
-                                         initial={{ opacity: 0, y: 10 }}
-                                         animate={{ opacity: 1, y: 0 }}
-                                         transition={{ duration: 0.3 }}
-                                         className="w-full bg-white/40 dark:bg-[#121212] border border-neutral-200 dark:border-neutral-800/60 rounded-xl p-4 hover:border-[#09D1C7] dark:border-[#FF00FF]/40 dark:hover:border-[#FF00FF]/45 transition-all flex flex-row items-center gap-4 text-left group/card"
-                                       >
-                                         <div className="flex-shrink-0 w-16 sm:w-20 flex items-center justify-center text-[#09D1C7] dark:text-[#FF00FF] group-hover/card:scale-110 transition-transform duration-300">
-                                            <ExamSourceLogo logoUrl={link.logoUrl} title={link.title} shortName={subject.shortName} />
-                                          </div>
-                                         <div className="flex-1 min-w-0 flex flex-col gap-1.5">
-                                           <h3 className="text-base sm:text-lg font-semibold text-neutral-700 dark:text-neutral-200 group-hover/card:text-[#09D1C7] dark:group-hover/card:text-[#FF00FF] transition-colors line-clamp-1">
-                                             {link.title}
-                                           </h3>
-                                           <p className="text-xs sm:text-sm text-neutral-700 dark:text-neutral-400 leading-relaxed line-clamp-2">
-                                             {link.description}
-                                           </p>
-                                         </div>
-                                       </motion.a>
-                                     ))}
-                                  </div>
-                               )}
-                            </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </div>
-                  );
-                })}
-              </div>
-            </motion.div>
-          )}
-          {currentView === "source" && (
-            <motion.div
-              key="source"
-              initial={{ opacity: 0, y: 10, filter: "blur(5px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              exit={{ opacity: 0, y: -10, filter: "blur(5px)" }}
-              transition={{ duration: 0.3, ease: "easeOut" }}
-              className="flex flex-col gap-8 w-full max-w-4xl mx-auto py-8 relative"
-            >
-              {/* Title Section matching Home View */}
-              <div className="text-center px-4 max-w-3xl mx-auto flex flex-col items-center gap-4 mb-4 relative z-10">
-                <h2 className="text-3xl md:text-5xl font-bold tracking-tight leading-tight transition-colors text-neutral-700 dark:text-white">
-                  ค้นหา{" "}
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#09D1C7] to-[#46DFB1] dark:from-[#FF00FF] dark:to-[#FF0000]">
-                    แหล่งข้อมูล
-                  </span>
-                </h2>
-                <p className="text-md text-neutral-700 dark:text-white/90 max-w-xl transition-colors">
-                  รวบรวมเเหล่งเเบบฝึกหัดเเละเเหล่งเนื้อหาสรุปวิชาต่างๆ เพื่อเรียนรู้ได้ง่ายมากขึ้น 
-                </p>
-              </div>
-
-              {/* Search Bar for Source View */}
-              <div className="flex flex-col gap-4 relative z-10 w-full mb-4 px-2 md:px-0">
-                {/* Filter Tags */}
-                <div className="flex flex-wrap items-center justify-center gap-2 max-w-2xl mx-auto w-full">
-                  {["ทั้งหมด", "สรุปเนื้อหา", "แบบฝึกหัด"].map((filterName) => (
-                    <button
-                      key={filterName}
-                      onClick={() => setSelectedSourceFilter(filterName)}
-                      className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all ${
-                        selectedSourceFilter === filterName
-                          ? "bg-[#09D1C7] dark:bg-[#FF00FF] text-white shadow-md"
-                          : "bg-white dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700 hover:border-[#09D1C7]/50 dark:hover:border-[#FF00FF]/50"
-                      }`}
-                    >
-                      {filterName}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="relative group w-full max-w-2xl mx-auto">
-                  <Search
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-400 group-focus-within:text-[#09D1C7] dark:group-focus-within:text-[#FF00FF] transition-colors"
-                    size={20}
-                  />
-                  <input
-                    type="text"
-                    placeholder="ค้นหาแหล่งข้อมูลโดยพิมพ์ชื่อ หรือรายละเอียด..."
-                    className="w-full bg-white dark:bg-transparent border border-neutral-300 dark:border-neutral-700 rounded-xl py-3 pl-12 pr-4 text-neutral-700 dark:text-neutral-300 placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-[#09D1C7]/50 dark:focus:ring-[#FF00FF]/50 focus:border-[#09D1C7] dark:focus:border-[#FF00FF] transition-all shadow-sm"
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                  />
-                  {searchTerm && (
-                    <button
-                      onClick={() => setSearchTerm("")}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 transition-colors"
-                    >
-                      <XCircle size={18} />
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              {/* Source Grid (Old Exams UI style) */}
-              <div className="flex justify-between items-center w-full relative z-10 mb-2 px-1">
-                <span className="text-sm text-neutral-700 dark:text-neutral-400">
-                  พบแหล่งข้อมูลทั้งหมด {filteredSourceLinks.length} รายการ
-                </span>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full pb-10">
-                <AnimatePresence mode="popLayout">
-                  {filteredSourceLinks.length === 0 ? (
-                    <motion.div
-                      key="empty-state"
-                      layout
-                      initial={{ opacity: 0, scale: 0.9 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.9 }}
-                      transition={{ duration: 0.2 }}
-                      className="col-span-1 md:col-span-2 text-center py-10 text-neutral-700 dark:text-neutral-400"
-                    >
-                      ไม่พบแหล่งข้อมูลที่ค้นหาในหมวดหมู่นี้
-                    </motion.div>
-                  ) : (
-                    filteredSourceLinks.map((link) => (
-                      <motion.a
-                        layout
-                        href={link.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        key={link.id}
-                        initial={{ opacity: 0, scale: 0.9 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.9 }}
-                        transition={{ duration: 0.2 }}
-                        className="w-full bg-white/40 dark:bg-[#121212] border border-neutral-200 dark:border-neutral-800/60 rounded-xl p-4 hover:border-[#09D1C7] dark:border-[#FF00FF]/40 dark:hover:border-[#FF00FF]/45 transition-all flex flex-row items-center gap-4 text-left group/card"
-                      >
-                      <div className="flex-1 min-w-0 flex flex-col gap-1.5">
-                        {link.title && (
-                          <h3 className="text-base sm:text-lg font-semibold text-neutral-700 dark:text-neutral-200 group-hover/card:text-[#09D1C7] dark:group-hover/card:text-[#FF00FF] dark:text-[#FF00FF] dark:group-hover/card:text-[#09D1C7] dark:group-hover/card:text-[#FF00FF] dark:text-[#FF00FF] transition-colors line-clamp-1">
-                            {link.title}
-                          </h3>
-                        )}
-                        <p className="text-xs sm:text-sm text-neutral-700 dark:text-neutral-400 leading-relaxed line-clamp-2">
-                          {link.description}
-                        </p>
-                        {link.tags && link.tags.length > 0 && (
-                          <div className="flex flex-wrap gap-2 mt-1">
-                            {link.tags.map((tag, index) => (
-                              <span key={index} className="px-2 py-0.5 text-[10px] sm:text-xs font-medium bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 rounded-md border border-neutral-200 dark:border-neutral-700">
-                                {tag}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    </motion.a>
-                  ))
-                )}
-                </AnimatePresence>
-              </div>
-            </motion.div>
-          )}
-          {currentView === "portfolio" && (
-            <motion.section
-              key="portfolio"
-              initial={{ opacity: 0, y: 10, filter: "blur(5px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              exit={{ opacity: 0, y: -10, filter: "blur(5px)" }}
-              transition={{ duration: 0.3, ease: "easeOut" }}
-              className="py-12 flex flex-col items-center justify-start min-h-[60vh] w-full gap-10 max-w-4xl mx-auto relative"
-            >
-              <div className="text-center px-4">
-                <h2 className="text-3xl sm:text-4xl font-black text-neutral-700 dark:text-neutral-100 mb-3 tracking-tight">
-                  Student Portfolios
-                </h2>
-                <div className="h-1 w-12 bg-gradient-to-r from-[#09D1C7] to-[#46DFB1] dark:from-[#FF00FF] dark:to-[#FF0000] mx-auto rounded-full mb-4" />
-                <p className="text-neutral-700 dark:text-white/90 max-w-xl mx-auto transition-colors">
-                  รวบรวมลิ้งก์เเฟ้มสะสมผลงานของพี่ๆในปีต่างๆ ในหลากหลายสาขาเเละมหาวิทยาลัย
-                </p>
-              </div>
-
-              {/* ค้นหาและตัวกรอง */}
-              <div className="w-full max-w-3xl px-4 sm:px-0 flex flex-col gap-4">
-                {/* ช่องค้นหา */}
-                <div className="relative group w-full">
-                  <Search
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-400 group-focus-within:text-[#09D1C7] dark:group-focus-within:text-[#FF00FF] transition-colors"
-                    size={20}
-                  />
-                  <input
-                    type="text"
-                    value={portfolioSearch}
-                    onChange={(e) => setPortfolioSearch(e.target.value)}
-                    placeholder="ค้นหาสาขาเเละมหาวิทยาลัยที่สนใจ"
-                    className="w-full bg-white/40 dark:bg-neutral-950 border border-neutral-300/80 dark:border-neutral-800 rounded-xl py-3 pl-12 pr-10 text-neutral-700 dark:text-neutral-300 placeholder:text-neutral-700 dark:placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-[#09D1C7] dark:focus:ring-[#FF00FF]/50 dark:focus:ring-[#FF00FF]/50 focus:border-transparent transition-all shadow-sm"
-                  />
-                  {portfolioSearch && (
-                    <button
-                      onClick={() => setPortfolioSearch("")}
-                      className="absolute inset-y-0 right-3 flex items-center text-neutral-700 hover:text-neutral-700 dark:hover:text-neutral-200 transition-colors"
-                    >
-                      <XCircle size={18} />
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              <div className="w-full px-4 sm:px-0">
-                {filteredPortfolioLinks.length > 0 ? (
-                  <div className="flex flex-col gap-10 items-center w-full">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 w-full max-w-[280px] sm:max-w-none mx-auto">
-                      {filteredPortfolioLinks.slice(0, portfolioLimit).map((link, index) => (
-                        <motion.div
-                          key={link.id}
-                          initial={{ opacity: 0, y: 20 }}
-                          whileInView={{ opacity: 1, y: 0 }}
-                          viewport={{ once: true, margin: "-40px" }}
-                          transition={{ duration: 0.5, ease: "easeOut", delay: (index % getPortfolioStep()) * 0.1 }}
-                        >
-                          <div
-                            className="relative aspect-[1/1.4142] w-full h-full rounded-none overflow-hidden shadow-md dark:shadow-black/40 hover:shadow-2xl dark:hover:shadow-black/70 border border-neutral-200/50 dark:border-neutral-800/80 transition-all duration-300 hover:-translate-y-2 group select-none flex flex-col justify-end bg-neutral-950"
-                          >
-                            {/* Portfolio Cover Image */}
-                          {link.coverImageUrl && (
-                            <img
-                              src={
-                                link.coverImageUrl.match(/\/d\/([a-zA-Z0-9_-]+)/)
-                                  ? `https://lh3.googleusercontent.com/d/${
-                                      link.coverImageUrl.match(/\/d\/([a-zA-Z0-9_-]+)/)?.[1]
-                                    }=w800`
-                                  : link.coverImageUrl
-                              }
-                              alt={`${link.ownerName || "Portfolio"} cover`}
-                              className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                              referrerPolicy="no-referrer"
-                              onError={(e) => {
-                                // Fallback if image fails to load
-                                const target = e.currentTarget as HTMLImageElement;
-                                if (!target.dataset.failed) {
-                                  target.dataset.failed = "true";
-                                  // If it's a drive URL, fallback to lh3 just in case
-                                  const match = link.coverImageUrl?.match(/\/d\/([a-zA-Z0-9_-]+)/);
-                                  if (match && match[1]) {
-                                    target.src = `https://lh3.googleusercontent.com/d/${match[1]}=w1000`;
-                                  } else {
-                                    target.style.display = 'none';
-                                  }
-                                } else {
-                                  target.style.display = 'none';
-                                }
-                              }}
-                            />
-                          )}
-  
-                          {/* Top left decorative tag overlay */}
-                          <div className="absolute top-4 left-4 flex flex-wrap gap-1.5 z-10 opacity-80 group-hover:opacity-100 transition-opacity">
-                            {link.tags.map((tag) => (
-                              <span
-                                key={tag}
-                                className="text-[10px] font-bold bg-black/60 backdrop-blur-md text-white px-2.5 py-1 rounded-none border border-white/10"
-                              >
-                                {tag}
-                              </span>
-                            ))}
-                          </div>
-  
-                          {/* Bottom Dark Gradient Fade */}
-                          <div className="absolute bottom-0 left-0 right-0 h-[50%] bg-gradient-to-t from-black via-black/95 via-60% to-transparent pointer-events-none" />
-  
-                          {/* Bottom content area */}
-                          <div className="relative z-10 p-5 sm:p-6 flex flex-col gap-4 w-full">
-                            {/* Text labels (above the button to avoid getting compressed) */}
-                            <div className="flex flex-col gap-1 text-left text-white">
-                              {/* Line 1: Owner Name */}
-                              <h3 className="text-lg sm:text-xl font-bold tracking-tight text-white drop-shadow-md line-clamp-1">
-                                {link.ownerName || "ชื่อเจ้าของผลงาน"}
-                              </h3>
-                              {link.ownerFullName && (
-                                <p className="text-xs sm:text-sm font-medium text-neutral-200 drop-shadow-md line-clamp-1">
-                                  {link.ownerFullName}
-                                </p>
-                              )}
-                              {/* Line 2: Faculty and University */}
-                              <p className="text-[10px] sm:text-xs font-medium text-neutral-300 drop-shadow-md leading-relaxed line-clamp-2 mt-0.5">
-                                {link.targetFacultyAndUni}
-                              </p>
-                            </div>
-  
-                            {/* Red Action Button (bottom right) - Rectangular with square corners containing text */}
-                            <div className="flex justify-end">
-                              <a
-                                href={link.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="shrink-0 px-3 py-1.5 sm:px-4 sm:py-2 bg-gradient-to-r from-[#09D1C7] to-[#46DFB1] dark:from-[#FF00FF] dark:to-[#FF0000] hover:opacity-90 active:scale-95 text-white rounded-none shadow-lg shadow-[#09D1C7]/30 dark:shadow-[#FF0000]/20 transition-all duration-300 hover:scale-105 flex items-center justify-center group/btn text-xs sm:text-sm font-bold whitespace-nowrap"
-                                title="ดูพอร์ต"
-                              >
-                                <span>ดูพอร์ต</span>
-                              </a>
-                            </div>
-                          </div>
-                        </div>
-                        </motion.div>
-                      ))}
-                    </div>
-
-                    {filteredPortfolioLinks.length > portfolioLimit && (
-                      <button
-                        onClick={() => setPortfolioLimit(prev => prev + getPortfolioStep())}
-                        className="px-8 py-3 bg-neutral-100 dark:bg-neutral-800/50 hover:bg-neutral-200 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300 font-semibold rounded-xl transition-all shadow-sm active:scale-95 border border-neutral-200/50 dark:border-neutral-700/50 text-sm"
-                      >
-                        โหลดเพิ่มเติม
-                      </button>
-                    )}
-                  </div>
-                ) : (
-                  <div className="text-center py-16 px-4 border border-dashed border-neutral-200 dark:border-neutral-800/80 w-full max-w-3xl mx-auto flex flex-col items-center justify-center gap-3">
-                    <span className="text-neutral-700 dark:text-neutral-400">
-                      <Search size={48} strokeWidth={1} />
-                    </span>
-                    <h3 className="text-lg font-bold text-neutral-700 dark:text-neutral-300">ไม่พบเล่มผลงานที่ต้องการ</h3>
-                    <p className="text-sm text-neutral-700 dark:text-neutral-400">กรุณาลองใช้คำสำคัญอื่นหรือลองกดเลือกแท็กยอดนิยมอื่นๆ</p>
-                    <button
-                      onClick={() => {
-                        setPortfolioSearch("");
-                        setSelectedPortfolioTag("All");
-                      }}
-                      className="mt-2 text-xs font-bold text-[#09D1C7] dark:text-[#FF00FF] hover:text-[#09D1C7] dark:text-[#FF00FF] underline uppercase tracking-wider"
-                    >
-                      ล้างตัวกรองทั้งหมด
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              {/* แหล่งเพิ่มเติม */}
-              <div className="w-full px-4 sm:px-0 max-w-3xl mx-auto mt-16 flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                  <h3 className="text-2xl font-bold flex items-center gap-2 text-transparent bg-clip-text bg-gradient-to-r from-[#09D1C7] to-[#46DFB1] dark:from-[#FF00FF] dark:to-[#FF0000]">
-                    <GraduationCap className="w-8 h-8 text-[#09D1C7] dark:text-[#FF00FF] shrink-0" />
-                    แหล่งเพิ่มเติม
-                  </h3>
-                  <p className="text-neutral-700 dark:text-white/90 text-sm">
-                    เเหล่งข้อมูลเพิ่มเติมที่รวบรวมตัวอย่าง Portfolio เพื่อเป็นเเนวทางเเละไอเดียให้น้องๆ
-                  </p>
-                </div>
-                
-                <div className="flex flex-col gap-4 w-full">
-                  {additionalPortfolioSources.map((link) => (
-                    <div
-                      key={link.id}
-                      className="w-full rounded-2xl py-4 flex flex-col sm:flex-row sm:items-start justify-between gap-4 text-left group transition-all"
-                    >
-                      <div className="flex-1 min-w-0">
-                        <div className="flex flex-wrap items-center gap-2 mb-2">
-                          <h4 className="text-lg font-semibold text-neutral-700 dark:text-neutral-200 group-hover:text-[#09D1C7] dark:group-hover:text-[#FF00FF] line-clamp-1 transition-colors">
-                            {link.title}
-                          </h4>
-                        </div>
-                        <p className="text-sm text-neutral-700 dark:text-white/90 transition-colors leading-relaxed">
-                          {link.description}
-                        </p>
-                      </div>
-                      <a
-                        href={link.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-neutral-100 dark:bg-neutral-800/50 hover:bg-gradient-to-r hover:from-[#09D1C7] hover:to-[#46DFB1] dark:hover:from-[#FF00FF] dark:hover:to-[#FF0000] text-neutral-700 dark:text-neutral-300 hover:text-white dark:hover:text-white rounded-xl text-sm font-medium transition-all sm:shrink-0 hover:-translate-y-0.5 active:scale-95 group-hover:shadow-md group-hover:shadow-[#09D1C7]/20 dark:group-hover:shadow-[#FF0000]/20"
-                      >
-                        เข้าสู่เว็บไซต์
-                      </a>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-            </motion.section>
-          )}
-        </AnimatePresence>
+      <main id="main-content" tabIndex={-1} className="site-main">
+      {currentView==="home" && <div className="page-enter">
+        <section className="home-hero">
+          <div className="hero-content">
+            <div className="eyebrow"><span className="status-dot"/> SMD LEADERSHIP 44 / ACADEMIC HUB</div>
+            <h1 tabIndex={-1}>พื้นที่ของ<br/><em>การเรียนรู้</em><br className="hero-mobile-break"/> ที่เป็นของเรา</h1>
+            <p>ข้อสอบ สรุปเนื้อหา และตัวอย่างพอร์ตจากรุ่นพี่ สำหรับทุกก้าวในการเตรียมสอบและศึกษาต่อ</p>
+            <button className="primary-button" onClick={()=>{setSelectedCategory("All");setExamSearch("");setSelectedExamType("All");setExamSavedOnly(false);goTo("exams");}}>เริ่มค้นหาข้อสอบ <ArrowUpRight size={19}/></button>
+          </div>
+          <div className="hero-index"><div className="hero-index-top"><span>THE STUDY INDEX</span><span>01 / 04</span></div><svg className="index-art" viewBox="0 0 340 166" role="img" aria-label="ภาพกราฟิกแนวสันหนังสือในห้องสมุด"><g fill="none" stroke="currentColor" strokeWidth="1.2"><path d="M38 134h264M58 120h56V28H58zM121 120h36V13h-36zM164 120h62V39h-62zM233 120h40l-13-88-40 8z"/><path d="M65 43h42m-42 8h42m-42 53h42m63-55h50m-50 7h50m-50 48h50M129 25h20m-20 82h20m99-60l18 4m-20 57l23-4"/><path d="M26 144h287" strokeDasharray="2 5"/></g><g fill="currentColor"><circle cx="85" cy="81" r="9"/><circle cx="195" cy="81" r="9"/><rect x="132" y="69" width="15" height="25"/></g></svg><div className="hero-index-bottom"><span>Wisdom grows<br/>with study.</span><div><strong>{number(routeItems.reduce((sum,i)=>sum+i.count,0))}</strong><small>รายการในคลัง</small></div></div></div>
+        </section>
+        <section className="home-section"><div className="section-heading"><div><div className="eyebrow">EXPLORE THE LIBRARY</div><h2>วันนี้อยากเรียนอะไร</h2></div><span>เลือกหมวดที่ต้องการ</span></div>
+          <div className="route-grid">{routeItems.map((item,i)=><button className="route-card" key={item.id} onClick={()=>goTo(item.id)}><div className="route-card-top"><span>{number(i+1)} / {item.en}</span><item.icon size={26} strokeWidth={1.5}/></div><h3>{item.title}</h3><p>{item.desc}</p><div className="route-card-end"><span>{item.id==="activities"&&!item.count?"กำลังเตรียมรายการ":item.count+" รายการ"}</span><ArrowUpRight size={21}/></div></button>)}</div>
+        </section>
+        <section className="home-section subject-section"><div className="section-heading"><div><div className="eyebrow">SUBJECT INDEX</div><h2>ค้นข้อสอบตามวิชา</h2></div><button className="text-button" onClick={()=>{setSelectedCategory("All");setExamSearch("");setSelectedExamType("All");setExamSavedOnly(false);goTo("exams")}}>ดูทั้งหมด <ArrowUpRight size={16}/></button></div><div className="subject-grid">{subjects.map(s=><button key={s.name} className={"subject-card "+s.tone} onClick={()=>{setExamSearch("");setSelectedExamType("All");setSelectedCategory(s.name);setExamSavedOnly(false);goTo("exams")}}><s.icon size={25} strokeWidth={1.6}/><span className="subject-abbr">{s.abbr}</span><strong>{s.name}</strong><small>{subjectCounts(s.name)} แหล่งข้อสอบ</small></button>)}</div></section>
+      </div>}
+      {currentView==="exams"&&<div className="page-enter catalog">
+        {renderHeading("01 / EXAM ARCHIVE","ค้นหาแหล่งข้อสอบ","ข้อสอบและเฉลยจากแหล่งต่าง ๆ แยกตามวิชาและสนามสอบ")}
+        <div className="catalog-layout">
+          <aside className="catalog-filters" aria-label="ตัวกรองข้อสอบ">{renderSearch(examSearch,setExamSearch,"ค้นหาข้อสอบ วิชา หรือสนามสอบ")}{filter("วิชา",selectedCategory,subjectChoices,setSelectedCategory)}{filter("สนามสอบ",selectedExamType,examTypes.map(v=>({value:v,label:v==="All"?"ทั้งหมด":v})),setSelectedExamType)}<button className="filter-chip saved-filter" aria-pressed={examSavedOnly} onClick={()=>setExamSavedOnly(v=>!v)}><Bookmark size={17}/> ที่บันทึกไว้ ({bookmarks.filter(k=>k.startsWith("exam:")).length})</button><small className="saved-note">บันทึกไว้เฉพาะเบราว์เซอร์นี้</small></aside>
+          <section className="catalog-results"><div className="result-bar"><strong aria-live="polite">{filteredExternalLinks.length} รายการ</strong><button className="text-button" onClick={()=>{setExamSearch("");setSelectedCategory("All");setSelectedExamType("All");setExamSavedOnly(false);}}>ล้างตัวกรอง</button></div>
+          {filteredExternalLinks.length===0?empty(()=>{setExamSearch("");setSelectedCategory("All");setSelectedExamType("All");setExamSavedOnly(false)}):<div className="result-list">{filteredExternalLinks.map((l,i)=>{const subject=subjects.find(s=>s.name===l.category);const Icon=subject?.icon||Library;return <div className="resource-row-with-save" key={l.id}><a className="resource-row" href={safeUrl(l.url)} target="_blank" rel="noopener noreferrer"><div className={"resource-symbol "+(subject?.tone||"")}><Icon size={26} strokeWidth={1.6}/></div><div className="resource-copy"><div className="resource-meta">{subject?.name||l.category} <span>·</span> {examKind(l)}</div><h2>{l.title}</h2><p>{l.description}</p><div className="resource-domain">{domain(l.url)}{l.isOfficialSource===true?" · แหล่งทางการ":""}</div></div><ArrowUpRight className="outbound" size={20}/></a>{bookmarkButton("exam:"+l.id,l.title)}</div>})}</div>}
+          <p className="catalog-note">เปิดลิงก์ไปยังแหล่งต้นทางภายนอก ควรตรวจสอบรายละเอียดและสิทธิ์การเข้าถึงก่อนใช้งาน</p></section>
+        </div>
+      </div>}
+      {currentView==="source"&&<div className="page-enter catalog">
+        {renderHeading("02 / LEARNING RESOURCES","แหล่งเรียนรู้","รวมสรุปเนื้อหา แบบฝึกหัด และช่องทางเรียนเพิ่มเติมตามวิชา")}
+        <div className="catalog-layout"><aside className="catalog-filters" aria-label="ตัวกรองแหล่งเรียนรู้">{renderSearch(searchTerm,setSearchTerm,"ค้นหาชื่อแหล่งเรียนรู้หรือวิชา")}{filter("วิชา",sourceSubject,learningChoices,setSourceSubject)}{filter("ประเภทสื่อ",selectedSourceFilter,["ทั้งหมด","สรุปเนื้อหา","แบบฝึกหัด"].map(v=>({value:v,label:v})),setSelectedSourceFilter)}<button className="filter-chip saved-filter" aria-pressed={sourceSavedOnly} onClick={()=>setSourceSavedOnly(v=>!v)}><Bookmark size={17}/> ที่บันทึกไว้ ({bookmarks.filter(k=>k.startsWith("source:")).length})</button><small className="saved-note">บันทึกไว้เฉพาะเบราว์เซอร์นี้</small></aside><section className="catalog-results"><div className="result-bar"><strong aria-live="polite">{filteredSourceLinks.length} รายการ</strong><button className="text-button" onClick={()=>{setSearchTerm("");setSourceSubject("All");setSelectedSourceFilter("ทั้งหมด");setSourceSavedOnly(false)}}>ล้างตัวกรอง</button></div>
+        {filteredSourceLinks.length===0?empty(()=>{setSearchTerm("");setSourceSubject("All");setSelectedSourceFilter("ทั้งหมด");setSourceSavedOnly(false)}):<div className="result-list">{filteredSourceLinks.map(l=><div className="resource-row-with-save" key={l.id}><a className="resource-row" href={safeUrl(l.url)} target="_blank" rel="noopener noreferrer"><div className="resource-symbol"><BookOpen size={25} strokeWidth={1.6}/></div><div className="resource-copy"><h2>{l.title}</h2><p>{l.description}</p><div className="resource-tags">{l.tags?.map((t:string)=><span key={t}>{t}</span>)}</div><div className="resource-domain">{domain(l.url)}</div></div><ArrowUpRight className="outbound" size={20}/></a>{bookmarkButton("source:"+l.id,l.title)}</div>)}</div>}
+        <p className="catalog-note">เปิดลิงก์ไปยังแหล่งต้นทางภายนอก สิทธิ์และเงื่อนไขเป็นของเจ้าของเนื้อหาแต่ละแหล่ง</p></section></div>
+      </div>}
+      {currentView==="activities"&&<div className="page-enter catalog">
+        {renderHeading("03 / ACADEMIC ACTIVITIES","กิจกรรมและการแข่งขัน","ค้นหากิจกรรมตามระดับชั้น ประเภท และกำหนดรับสมัคร")}
+        <div className="catalog-layout"><aside className="catalog-filters" aria-label="ตัวกรองกิจกรรม">{renderSearch(activitySearch,setActivitySearch,"ค้นหากิจกรรมหรือผู้จัด")}{filter("ระดับชั้น",activityGrade,[{value:"All",label:"ทั้งหมด"},...activityGrades.map(v=>({value:v,label:v}))],setActivityGrade)}{filter("ประเภทกิจกรรม",activityCategory,[{value:"All",label:"ทั้งหมด"},...activityCategories.map(v=>({value:v,label:v}))],setActivityCategory)}{filter("สาขา",activityDiscipline,[{value:"All",label:"ทั้งหมด"},...activityDisciplines.map(v=>({value:v,label:v}))],setActivityDiscipline)}{filter("กำหนดรับสมัคร",activityDeadline,[{value:"All",label:"ทั้งหมด"},{value:"open",label:"ยังไม่ถึงกำหนด"},{value:"closed",label:"พ้นกำหนดแล้ว"},{value:"unknown",label:"ไม่ระบุวัน"}],setActivityDeadline)}</aside><section className="catalog-results"><div className="result-bar"><strong aria-live="polite">{filteredActivities.length} กิจกรรม</strong><button className="text-button" onClick={()=>{setActivitySearch("");setActivityGrade("All");setActivityCategory("All");setActivityDiscipline("All");setActivityDeadline("All")}}>ล้างตัวกรอง</button></div>
+        {!activeActivities.length?<div className="empty-state activity-empty"><CalendarDays size={32}/><h2>กำลังเตรียมคลังกิจกรรม</h2><p>ยังไม่มีรายการที่เผยแพร่ผ่านคลังนี้ ติดตามประกาศเดิมได้ทาง Instagram ของ SMD Academic</p><a className="secondary-button" href="https://instagram.com/smdacademic" target="_blank" rel="noopener noreferrer">ดู Instagram <ArrowUpRight size={17}/></a><small>ขณะนี้ยังไม่ได้เชื่อมข้อมูลอัตโนมัติ</small></div>:!filteredActivities.length?empty(()=>{setActivitySearch("");setActivityGrade("All");setActivityCategory("All");setActivityDiscipline("All");setActivityDeadline("All")}):<div className="result-list">{filteredActivities.map(a=><article className="resource-row" key={a.id}><div className="resource-symbol"><CalendarDays size={24}/></div><div className="resource-copy"><div className="resource-meta">{a.category} · {a.discipline} · {a.organizer}</div><h2>{a.title}</h2><p>{a.description}</p><div className="resource-tags">{a.grades.map(g=><span key={g}>{g}</span>)}</div><div className="resource-domain">{deadlineTime(a.deadline)!==null?"กำหนดรับสมัคร "+thaiDate(a.deadline!):"ไม่ระบุกำหนดรับสมัคร"}</div><div className="activity-links"><a className="secondary-button" href={safeUrl(a.officialUrl)} target="_blank" rel="noopener noreferrer">แหล่งทางการ <ArrowUpRight size={16}/></a>{a.instagramUrl&&<a className="secondary-button" href={safeUrl(a.instagramUrl)} target="_blank" rel="noopener noreferrer">โพสต์ SMD <ArrowUpRight size={16}/></a>}</div></div></article>)}</div>}
+        <p className="catalog-note">ตรวจสอบเงื่อนไขและกำหนดการจากผู้จัดโดยตรงก่อนสมัคร</p></section></div>
+      </div>}
+      {currentView==="portfolio"&&<div className="page-enter catalog">
+        {renderHeading("04 / STUDENT PORTFOLIOS","พอร์ตตัวอย่าง","รวมแฟ้มสะสมผลงานของรุ่นพี่จากหลากหลายสาขาและมหาวิทยาลัย")}
+        <div className="portfolio-controls">{renderSearch(portfolioSearch,setPortfolioSearch,"ค้นหาสาขาหรือมหาวิทยาลัย")}{filter("สาขาและมหาวิทยาลัย",selectedPortfolioTag,allPortfolioTags.map(v=>({value:v,label:v==="All"?"ทั้งหมด":v})),setSelectedPortfolioTag)}</div>
+        <div className="result-bar"><strong aria-live="polite">{filteredPortfolioLinks.length} ผลงาน</strong><button className="text-button" onClick={()=>{setPortfolioSearch("");setSelectedPortfolioTag("All")}}>ล้างตัวกรอง</button></div>
+        {filteredPortfolioLinks.length===0?empty(()=>{setPortfolioSearch("");setSelectedPortfolioTag("All")}):<><div className="portfolio-grid">{filteredPortfolioLinks.slice(0,portfolioLimit).map((l,i)=><article className="portfolio-card" key={l.id}><div className="portfolio-cover"><div className="cover-fallback" aria-hidden><GraduationCap size={52} strokeWidth={1.2}/><span>PORTFOLIO</span></div>{l.coverImageUrl&&<img src={getGoogleDriveDirectLink(l.coverImageUrl)||undefined} alt="ปกแฟ้มสะสมผลงาน" loading="lazy" referrerPolicy="no-referrer" onError={e=>{e.currentTarget.style.display="none"}}/>}</div><div className="portfolio-copy"><div className="resource-tags">{l.tags.map(t=><span key={t}>{t}</span>)}</div><h2>{l.ownerName||"เจ้าของผลงาน"}</h2>{l.ownerFullName&&<p>{l.ownerFullName}</p>}<p>{l.targetFacultyAndUni}</p><a className="secondary-button" href={safeUrl(l.url)} target="_blank" rel="noopener noreferrer">ดูพอร์ต <ArrowUpRight size={16}/></a></div></article>)}</div>{filteredPortfolioLinks.length>portfolioLimit&&<button className="secondary-button load-more" onClick={()=>setPortfolioLimit(p=>p+getPortfolioStep())}>โหลดเพิ่มเติม</button>}</>}
+        <section className="additional-section"><div className="section-heading"><div><div className="eyebrow">FURTHER READING</div><h2>แหล่งเพิ่มเติม</h2></div></div><div className="result-list">{additionalPortfolioSources.map(l=><a key={l.id} className="resource-row" href={l.url} target="_blank" rel="noopener noreferrer"><div className="resource-copy"><h2>{l.title}</h2><p>{l.description}</p><div className="resource-domain">{domain(l.url)}</div></div><ArrowUpRight className="outbound" size={20}/></a>)}</div></section>
+      </div>}
+      {currentView==="about"&&<div className="page-enter about-page">
+        {renderHeading("SMD LEADERSHIP 44","พวกเราคือ SMD Academic","พื้นที่แบ่งปันความรู้สำหรับทุกคนที่กำลังเตรียมพร้อมสู่การศึกษาต่อ")}
+        <section className="about-letter"><p>พวกเราพร้อมที่จะช่วยทุกคนในการเตรียมความพร้อมสำหรับการสอบในสนามต่าง ๆ และการศึกษาต่อในระดับอุดมศึกษา</p><p>เพราะพวกเราเชื่อว่าปลายทางไม่ได้ยากอย่างที่คิด หากมีเข็มทิศนำทางที่ดี พวกเราพร้อมที่จะเป็นเข็มทิศให้ทุกคน</p><blockquote>Rise while they rest.</blockquote></section>
+        <section className="additional-section"><div className="section-heading"><h2>ติดต่อเรา</h2></div><div className="result-list"><a className="resource-row" href="https://forms.gle/hTcHcqe53K5iifR68" target="_blank" rel="noopener noreferrer"><div className="resource-copy"><h2>ส่งความคิดเห็น</h2><p>แจ้งปัญหา ข้อเสนอ หรือสิ่งที่อยากให้พวกเราทำ</p></div><ArrowUpRight className="outbound" size={20}/></a><a className="resource-row" href="https://instagram.com/smdacademic" target="_blank" rel="noopener noreferrer"><Instagram/><div className="resource-copy"><h2>Instagram</h2><p>@smdacademic</p></div><ArrowUpRight className="outbound" size={20}/></a><a className="resource-row" href="mailto:smdacademic44@gmail.com"><Mail/><div className="resource-copy"><h2>อีเมล</h2><p>smdacademic44@gmail.com</p></div><ArrowUpRight className="outbound" size={20}/></a></div></section>
+      </div>}
       </main>
-
-  {/* Manage Sources Modal */}
-      {isManageModalOpen && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white dark:bg-neutral-900 rounded-3xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl border border-neutral-200 dark:border-neutral-800 overflow-hidden animate-in fade-in duration-200 text-left">
-            {/* Header */}
-            <div className="p-6 border-b border-neutral-100 dark:border-neutral-800 flex items-center justify-between bg-neutral-50 dark:bg-neutral-900/50">
-              <div>
-                <h3 className="text-xl sm:text-2xl font-bold text-neutral-800 dark:text-neutral-100 flex items-center gap-2">
-                  <Settings className="w-6 h-6 text-[#09D1C7] dark:text-[#FF00FF]" />
-                  จัดการแหล่งข้อสอบ & โลโก้
-                </h3>
-                <p className="text-xs sm:text-sm text-neutral-700 dark:text-neutral-400 mt-1">
-                  เพิ่ม แก้ไข ลบ แหล่งข้อสอบ หรือเปลี่ยนโลโก้ด้วยลิงก์รูปภาพจาก Google Drive
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => {
-                    if (window.confirm("คุณต้องการรีเซ็ตข้อมูลแหล่งข้อสอบกลับเป็นค่าเริ่มต้นทั้งหมดหรือไม่?")) {
-                      localStorage.removeItem("customExternalLinks");
-                      localStorage.removeItem("customSourceLinks");
-                      setLocalExternalLinks([
-    ...mathLinks.map(l => ({ ...l, category: "คณิตศาสตร์" })),
-    ...physicsLinks.map(l => ({ ...l, category: "ฟิสิกส์" })),
-    ...chemistryLinks.map(l => ({ ...l, category: "เคมี" })),
-    ...biologyLinks.map(l => ({ ...l, category: "ชีววิทยา" })),
-    ...englishLinks.map(l => ({ ...l, category: "ภาษาอังกฤษ" }))
-  ]);
-                      setLocalSourceLinks(sourceLinks);
-                    }
-                  }}
-                  className="px-3 py-1.5 text-sm bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-300 rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
-                  title="รีเซ็ตเป็นค่าเริ่มต้น"
-                >
-                  <RotateCcw className="w-4 h-4" />
-                  <span className="hidden sm:inline">รีเซ็ต</span>
-                </button>
-                <button 
-                  onClick={() => setIsManageModalOpen(false)}
-                  className="p-2 rounded-xl hover:bg-neutral-200 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-400 transition-colors cursor-pointer"
-                >
-                  <XCircle className="w-6 h-6" />
-                </button>
-              </div>
-            </div>
-
-            {/* Modal Body */}
-            <div className="p-6 overflow-y-auto flex-1 flex flex-col lg:flex-row gap-6">
-              {/* Left Column: List of Sources */}
-              <div className="w-full lg:w-1/3 border-r border-neutral-100 dark:border-neutral-800 pr-0 lg:pr-6 flex flex-col gap-3 max-h-[50vh] lg:max-h-none overflow-y-auto">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-neutral-700 dark:text-neutral-500">
-                    รายการทั้งหมด ({localExternalLinks.length})
-                  </span>
-                  <button
-                    onClick={() => {
-                      const newId = 'custom-' + Date.now();
-                      const newItem = {
-                        id: newId,
-                        title: 'แหล่งข้อสอบใหม่',
-                        description: 'คำอธิบายแหล่งข้อสอบ',
-                        url: 'https://',
-                        logoUrl: ''
-                      };
-                      setLocalExternalLinks([...localExternalLinks, newItem]);
-                      setEditingLink(newItem);
-                    }}
-                    className="text-xs font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#09D1C7] to-[#46DFB1] dark:from-[#FF00FF] dark:to-[#FF0000] flex items-center gap-1 hover:underline cursor-pointer"
-                  >
-                    <Plus className="w-3.5 h-3.5 text-[#09D1C7] dark:text-[#FF00FF]" />
-                    เพิ่มใหม่
-                  </button>
-                </div>
-
-                <div className="flex flex-col gap-2">
-                  {localExternalLinks.map((link) => {
-                    const isSelected = editingLink?.id === link.id;
-                    return (
-                      <button
-                        key={link.id}
-                        type="button"
-                        onClick={() => setEditingLink(link)}
-                        className={`w-full text-left p-3 rounded-xl transition-all border cursor-pointer ${
-                          isSelected 
-                            ? 'bg-neutral-100 dark:bg-neutral-800/80 border-[#09D1C7] dark:border-[#FF00FF] text-[#09D1C7] dark:text-[#FF00FF]' 
-                            : 'border-neutral-100 dark:border-neutral-800 hover:border-neutral-200 dark:hover:border-neutral-700 text-neutral-700 dark:text-neutral-300'
-                        }`}
-                      >
-                        <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-lg bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center shrink-0 overflow-hidden">
-                            {link.logoUrl ? (
-                              <img 
-                                src={getGoogleDriveDirectLink(link.logoUrl) || link.logoUrl} 
-                                alt={link.title} 
-                                referrerPolicy="no-referrer"
-                                className="w-full h-full object-contain"
-                                onError={(e) => { e.currentTarget.style.display = 'none'; }}
-                              onLoad={(e) => { e.currentTarget.style.display = 'block'; }}
-                              />
-                            ) : (
-                              <BookOpen className="w-4 h-4 text-[#09D1C7] dark:text-[#FF00FF]" />
-                            )}
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <div className="font-semibold text-sm truncate">{link.title}</div>
-                            <div className="text-[10px] text-neutral-700 dark:text-neutral-500 truncate">{link.url}</div>
-                          </div>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (confirm("คุณต้องการรีเซ็ตแหล่งข้อสอบทั้งหมดกลับไปเป็นค่าเริ่มต้นหรือไม่?")) {
-                      setLocalExternalLinks([
-    ...mathLinks.map(l => ({ ...l, category: "คณิตศาสตร์" })),
-    ...physicsLinks.map(l => ({ ...l, category: "ฟิสิกส์" })),
-    ...chemistryLinks.map(l => ({ ...l, category: "เคมี" })),
-    ...biologyLinks.map(l => ({ ...l, category: "ชีววิทยา" })),
-    ...englishLinks.map(l => ({ ...l, category: "ภาษาอังกฤษ" }))
-  ]);
-                      setEditingLink(null);
-                    }
-                  }}
-                  className="mt-4 w-full py-2 border border-neutral-200 dark:border-neutral-800 hover:bg-red-500/10 hover:text-red-500 hover:border-red-500/20 text-neutral-700 dark:text-neutral-400 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  คืนค่าเริ่มต้นทั้งหมด
-                </button>
-              </div>
-
-              {/* Right Column: Edit Form */}
-              <div className="flex-1">
-                {editingLink ? (
-                  <div className="flex flex-col gap-4">
-                    <div className="flex items-center justify-between">
-                      <h4 className="font-bold text-neutral-800 dark:text-neutral-200">แก้ไขรายละเอียดแหล่งข้อมูล</h4>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (confirm("ลบแหล่งข้อสอบนี้ใช่หรือไม่?")) {
-                            setLocalExternalLinks(localExternalLinks.filter(l => l.id !== editingLink.id));
-                            setEditingLink(null);
-                          }
-                        }}
-                        className="text-xs text-red-500 hover:underline flex items-center gap-1 cursor-pointer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                        ลบแหล่งข้อสอบนี้
-                      </button>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {/* Title */}
-                      <div className="flex flex-col gap-1.5">
-                        <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-400">ชื่อแหล่งข้อสอบ</label>
-                        <input 
-                          type="text"
-                          className="w-full bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-200 dark:border-neutral-700 rounded-xl px-3 py-2 text-sm text-neutral-700 dark:text-neutral-300 focus:outline-none focus:border-[#09D1C7] dark:border-[#FF00FF] dark:focus:border-[#FF00FF]"
-                          value={editingLink.title}
-                          onChange={(e) => {
-                            const updated = { ...editingLink, title: e.target.value };
-                            setEditingLink(updated);
-                            setLocalExternalLinks(localExternalLinks.map(l => l.id === editingLink.id ? updated : l));
-                          }}
-                        />
-                      </div>
-
-                      {/* URL */}
-                      <div className="flex flex-col gap-1.5">
-                        <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-400">ลิงก์ URL</label>
-                        <input 
-                          type="text"
-                          className="w-full bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-200 dark:border-neutral-700 rounded-xl px-3 py-2 text-sm text-neutral-700 dark:text-neutral-300 focus:outline-none focus:border-[#09D1C7] dark:border-[#FF00FF] dark:focus:border-[#FF00FF]"
-                          value={editingLink.url}
-                          onChange={(e) => {
-                            const updated = { ...editingLink, url: e.target.value };
-                            setEditingLink(updated);
-                            setLocalExternalLinks(localExternalLinks.map(l => l.id === editingLink.id ? updated : l));
-                          }}
-                        />
-                      </div>
-                    </div>
-
-                    {/* Description */}
-                    <div className="flex flex-col gap-1.5">
-                      <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-400">คำอธิบาย</label>
-                      <textarea 
-                        rows={2}
-                        className="w-full bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-200 dark:border-neutral-700 rounded-xl px-3 py-2 text-sm text-neutral-700 dark:text-neutral-300 focus:outline-none focus:border-[#09D1C7] dark:border-[#FF00FF] dark:focus:border-[#FF00FF] resize-none"
-                        value={editingLink.description}
-                        onChange={(e) => {
-                          const updated = { ...editingLink, description: e.target.value };
-                          setEditingLink(updated);
-                          setLocalExternalLinks(localExternalLinks.map(l => l.id === editingLink.id ? updated : l));
-                        }}
-                      />
-                    </div>
-
-                    {/* Logo Link */}
-                    <div className="flex flex-col gap-1.5 p-4 border border-neutral-200 dark:border-neutral-800 rounded-2xl bg-neutral-50/50 dark:bg-neutral-900/30">
-                      <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-xl bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center shrink-0 border border-neutral-200 dark:border-neutral-700 overflow-hidden">
-                          {editingLink.logoUrl ? (
-                            <img 
-                              src={getGoogleDriveDirectLink(editingLink.logoUrl) || editingLink.logoUrl} 
-                              alt="Logo Preview" 
-                              referrerPolicy="no-referrer"
-                              className="w-full h-full object-contain"
-                              onError={(e) => { e.currentTarget.style.display = 'none'; }}
-                              onLoad={(e) => { e.currentTarget.style.display = 'block'; }}
-                            />
-                          ) : (
-                            <BookOpen className="w-6 h-6 text-[#09D1C7] dark:text-[#FF00FF]" />
-                          )}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">ลิงก์โลโก้ (Google Drive Sharing Link หรือ ลิงก์รูปภาพ)</label>
-                          <span className="block text-[10px] text-neutral-700 dark:text-neutral-500 mt-0.5">วางลิงก์ที่แชร์จาก Google Drive ได้โดยตรง ระบบจะแปลงเป็นรูปภาพให้อัตโนมัติ</span>
-                        </div>
-                      </div>
-                      <input 
-                        type="text"
-                        placeholder="https://drive.google.com/file/d/... หรือ https://..."
-                        className="mt-3 w-full bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl px-3 py-2 text-sm text-neutral-700 dark:text-neutral-300 focus:outline-none focus:border-[#09D1C7] dark:border-[#FF00FF] dark:focus:border-[#FF00FF]"
-                        value={editingLink.logoUrl || ""}
-                        onChange={(e) => {
-                          const updated = { ...editingLink, logoUrl: e.target.value };
-                          setEditingLink(updated);
-                          setLocalExternalLinks(localExternalLinks.map(l => l.id === editingLink.id ? updated : l));
-                        }}
-                      />
-                    </div>
-
-                    <div className="mt-4 flex justify-end">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIsManageModalOpen(false);
-                        }}
-                        className="px-6 py-2.5 bg-gradient-to-r from-[#09D1C7] to-[#46DFB1] dark:from-[#FF00FF] dark:to-[#FF0000] text-white font-semibold rounded-xl text-sm shadow-md hover:opacity-95 active:scale-95 transition-all flex items-center gap-2 cursor-pointer animate-pulse"
-                      >
-                        <Save className="w-4 h-4" />
-                        เสร็จสิ้น & บันทึก
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="h-full flex flex-col items-center justify-center text-center p-6 border border-dashed border-neutral-200 dark:border-neutral-800 rounded-3xl min-h-[300px]">
-                    <Settings className="w-12 h-12 text-neutral-700 dark:text-neutral-600 mb-2" />
-                    <p className="text-sm font-semibold text-neutral-700 dark:text-neutral-400">กรุณาเลือกแหล่งข้อสอบจากรายการทางซ้ายมือ</p>
-                    <p className="text-xs text-neutral-700 dark:text-neutral-500 mt-1">หรือกดปุ่ม "เพิ่มใหม่" เพื่อสร้างแหล่งข้อมูลใหม่</p>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Footer */}
-      <footer className="border-t border-neutral-200/50 dark:border-neutral-900 bg-transparent py-6 mt-auto transition-colors">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
-          <div className="flex items-center gap-2 sm:gap-3">
-            <div className="text-neutral-700 dark:text-neutral-400 p-1 flex items-center justify-center transition-colors">
-              <Copyright size={18} strokeWidth={2} />
-            </div>
-            <p className="text-neutral-700 dark:text-neutral-400 text-xs sm:text-sm transition-colors flex items-center gap-2 sm:gap-3">
-              <span className="truncate">เว็บไซต์ฝ่ายวิชาการของ SMD</span>
-              <span className="text-neutral-700 dark:text-neutral-400">|</span>
-              <a href="https://forms.gle/hTcHcqe53K5iifR68" target="_blank" rel="noopener noreferrer" className="hover:text-neutral-700 dark:hover:text-neutral-200 transition-colors whitespace-nowrap">
-                Feedback
-              </a>
-              <span className="text-neutral-700 dark:text-neutral-400">|</span>
-              <a href="http://instagram.com/smdacademic" target="_blank" rel="noopener noreferrer" className="hover:text-neutral-700 dark:hover:text-neutral-200 transition-colors">
-                <Instagram size={18} />
-              </a>
-            </p>
-          </div>
-        </div>
-      </footer>
+      <footer className="site-footer"><div className="footer-inner"><span>© SMD Academic <small>เว็บไซต์ฝ่ายวิชาการของ SMD</small></span><div><a href="https://forms.gle/hTcHcqe53K5iifR68" target="_blank" rel="noopener noreferrer">Feedback</a><a href="https://instagram.com/smdacademic" target="_blank" rel="noopener noreferrer" aria-label="Instagram SMD Academic"><Instagram size={21}/></a></div></div></footer>
     </div>
   );
 }

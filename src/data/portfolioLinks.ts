@@ -6,7 +6,7 @@ export const portfolioLinks: PortfolioItem[] = [
     url: "https://drive.google.com/file/d/1etpvTP0KVM0U1Fy21otzrYJWTBnKw6ND/view?usp=drive_link",
     tags: ["Medical", "KKU"],
     ownerName: "พี่ภัทร",
-    ownerFullName: "นายนนพัทธ์ นิลบรรพต",
+    ownerFullName: "นายธราวัฒน์ เต็มธนกิจไพศาล",
     targetFacultyAndUni: "คณะแพทยศาสตร์ มหาวิทยาลัยขอนแก่น",
     coverImageUrl: "https://drive.google.com/file/d/1ADd-6toqJqr9tkjoDMH-Q104SWaQaSvN/view?usp=drive_link"
   },
