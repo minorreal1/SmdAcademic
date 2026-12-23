@@ -369,5 +369,209 @@ export const sourceLinks: ExternalLinkItem[] = [
       "ลงมือทำ",
       "คลิปสาธารณะ"
     ]
+  },
+  {
+    "id": "review-s22",
+    "title": "NARIT SpaceQuiz",
+    "description": "บทเรียนภาษาไทยเรื่องดาราศาสตร์และอวกาศ CE-7 MATCH จาก NARIT มีวิดีโอและแบบทดสอบท้ายหัวข้อ สมัครบัญชีฟรี ไม่ใช่ข้อสอบ NETSAT",
+    "url": "https://spacequiz.narit.or.th/",
+    "tags": [
+      "ดาราศาสตร์",
+      "วิทยาศาสตร์ทั่วไป",
+      "ม.1–6",
+      "บทเรียนวิดีโอ",
+      "แบบทดสอบ",
+      "บทเรียน",
+      "สมัครบัญชีฟรี"
+    ],
+    "isOfficialSource": true
+  },
+  {
+    "id": "review-s23",
+    "title": "ธปท. ห้องเรียนการเงิน ม.ปลาย",
+    "description": "สื่อการเรียนรู้จากธนาคารแห่งประเทศไทย มีการจัดการเงินส่วนบุคคล วางแผนรายจ่าย การออม และการเงินดิจิทัล",
+    "url": "https://www.bot.or.th/th/satang-story/fin-d-we-can-do/toolkits_highschool.html",
+    "tags": [
+      "สังคมศึกษา",
+      "เศรษฐศาสตร์",
+      "ม.4–6",
+      "บทเรียน",
+      "สื่อกิจกรรม"
+    ],
+    "isOfficialSource": true
+  },
+  {
+    "id": "review-s24",
+    "title": "Easy maths by Orawan",
+    "description": "สื่อ GeoGebra ภาษาไทยโดย Orawan สำหรับ ม.5 ทดลองกราฟฟังก์ชันตรีโกณมิติและมุมบนวงกลมหนึ่งหน่วย",
+    "url": "https://www.geogebra.org/m/J5Q5XDBM",
+    "tags": [
+      "คณิตศาสตร์",
+      "ม.5",
+      "สื่อปฏิสัมพันธ์",
+      "ตรีโกณมิติ",
+      "GeoGebra"
+    ]
+  },
+  {
+    "id": "review-s25",
+    "title": "เตรียมโดม ครูพี่วิน",
+    "description": "รวมคลิปติวภาษาไทยและสังคมฟรีปี 2567 โดยครูพี่วิน นาวิน แซ่โค้ว มีตัวอย่างโจทย์และเทคนิคการสอบ คอร์สอื่นอาจเสียเงิน",
+    "url": "https://www.triamdomeonline.com/article/40",
+    "tags": [
+      "ภาษาไทย",
+      "สังคมศึกษา",
+      "ม.4–6",
+      "A-Level",
+      "ติว",
+      "ตัวอย่างโจทย์",
+      "คลิปฟรี",
+      "คอร์สอื่นอาจเสียเงิน"
+    ]
+  },
+  {
+    "id": "review-s26",
+    "title": "Cambridge English Activities",
+    "description": "กิจกรรมภาษาอังกฤษจาก Cambridge English เลือกฝึกตามระดับ ทักษะ และระยะเวลา เหมาะฝึก Grammar, Vocabulary, Reading และ Listening",
+    "url": "https://www.cambridgeenglish.org/learning-english/activities-for-learners/",
+    "tags": [
+      "ภาษาอังกฤษ",
+      "ม.1–6",
+      "CEFR A1–C2",
+      "แบบฝึกหัด"
+    ],
+    "isOfficialSource": true
+  },
+  {
+    "id": "review-s27",
+    "title": "พจนานุกรมราชบัณฑิตยสถาน 2554",
+    "description": "พจนานุกรมออนไลน์ทางการสำหรับตรวจการสะกด ความหมาย และชนิดคำของสำนักงานราชบัณฑิตยสภา",
+    "url": "https://dictionary.orst.go.th/",
+    "tags": [
+      "ภาษาไทย",
+      "ม.1–6",
+      "เครื่องมืออ้างอิง",
+      "พจนานุกรม"
+    ],
+    "isOfficialSource": true
+  },
+  {
+    "id": "review-s28",
+    "title": "เคมีอินทรีย์ มหาวิทยาลัยมหิดล",
+    "description": "ตำราเคมีอินทรีย์ภาษาไทยจากคณะวิทยาศาสตร์ มหาวิทยาลัยมหิดล บางส่วนลึกกว่าหลักสูตร อ่านและดาวน์โหลดเพื่อส่วนบุคคลหรือการศึกษาเท่านั้น ห้ามเผยแพร่ซ้ำ",
+    "url": "https://science.mahidol.ac.th/ebook/organic-chemistry.php",
+    "tags": [
+      "เคมี",
+      "ม.ปลาย",
+      "ก่อนมหาวิทยาลัย",
+      "หนังสือออนไลน์",
+      "บทเรียน"
+    ],
+    "isOfficialSource": true
+  },
+  {
+    "id": "review-s29",
+    "title": "OpenStax K12 Textbooks",
+    "description": "คลังหนังสือเรียนภาษาอังกฤษจาก OpenStax อ่านออนไลน์ฟรี เลือกตามระดับและวิชา บางเล่มเป็นระดับ AP หรือมหาวิทยาลัย",
+    "url": "https://openstax.org/k12",
+    "tags": [
+      "คณิตศาสตร์",
+      "วิทยาศาสตร์ทั่วไป",
+      "ฟิสิกส์",
+      "ชีววิทยา",
+      "เคมี",
+      "สังคมศึกษา",
+      "ม.ปลาย",
+      "ภาษาอังกฤษ (สื่อ)",
+      "หนังสือออนไลน์",
+      "บทเรียน",
+      "แบบฝึกหัด"
+    ],
+    "isOfficialSource": true
+  },
+  {
+    "id": "review-s30",
+    "title": "Scratch",
+    "description": "เครื่องมือเขียนโปรแกรมแบบบล็อกฟรี เหมาะกับผู้เริ่มต้นอายุ 8–16 ปี สร้างเกม เรื่องเล่า และแอนิเมชัน ใช้บัญชีสำหรับบันทึกหรือแชร์งาน",
+    "url": "https://scratch.mit.edu/",
+    "tags": [
+      "เทคโนโลยี",
+      "Coding",
+      "ม.1–3",
+      "ลงมือทำ",
+      "บทเรียน",
+      "สื่อปฏิสัมพันธ์"
+    ],
+    "isOfficialSource": true
+  },
+  {
+    "id": "review-s31",
+    "title": "Code.org / CodeAI",
+    "description": "กิจกรรมและหลักสูตรวิทยาการคอมพิวเตอร์และ AI ฟรีจาก Code.org สำหรับอายุ 11 ปีขึ้นไป บางเนื้อหาเป็นภาษาอังกฤษ",
+    "url": "https://code.org/th/students/middle-and-high-school",
+    "tags": [
+      "เทคโนโลยี",
+      "AI",
+      "Coding",
+      "ม.1–6",
+      "บทเรียน",
+      "ลงมือทำ"
+    ],
+    "isOfficialSource": true
+  },
+  {
+    "id": "review-s32",
+    "title": "HHMI BioInteractive CSI Wildlife",
+    "description": "กรณีศึกษาช้างและการตรวจ DNA จาก HHMI BioInteractive ฝึก PCR, gel electrophoresis, genetic markers และพันธุศาสตร์ประชากร เป็นภาษาอังกฤษ",
+    "url": "https://www.biointeractive.org/classroom-resources/csi-wildlife",
+    "tags": [
+      "ชีววิทยา",
+      "ม.4–6",
+      "AP",
+      "สื่อปฏิสัมพันธ์",
+      "พันธุศาสตร์",
+      "ภาษาอังกฤษ (สื่อ)"
+    ],
+    "isOfficialSource": true
+  },
+  {
+    "id": "review-s33",
+    "title": "Desmos Graphing Calculator",
+    "description": "เครื่องมือกราฟฟรีสำหรับทดลองฟังก์ชัน พารามิเตอร์และตาราง ใช้โดยไม่ต้องลงชื่อเข้าใช้ สร้างบัญชีหากต้องการบันทึกกราฟ",
+    "url": "https://www.desmos.com/calculator?lang=en",
+    "tags": [
+      "คณิตศาสตร์",
+      "ม.1–6",
+      "เครื่องมือกราฟ",
+      "สื่อปฏิสัมพันธ์"
+    ],
+    "isOfficialSource": true
+  },
+  {
+    "id": "review-s34",
+    "title": "Museum Siam คลังบทความ",
+    "description": "คลังบทความออนไลน์จากมิวเซียมสยาม เกี่ยวกับประวัติศาสตร์ วัฒนธรรม และโบราณคดี ใช้ค้นคว้าเสริม ไม่ใช่คอร์สติว NETSAT",
+    "url": "https://www.museumsiam.org/index.php",
+    "tags": [
+      "สังคมศึกษา",
+      "ประวัติศาสตร์",
+      "ม.1–6",
+      "บทความ"
+    ],
+    "isOfficialSource": true
+  },
+  {
+    "id": "review-s35",
+    "title": "Royal Society of Chemistry – Periodic Table",
+    "description": "ตารางธาตุแบบโต้ตอบจาก Royal Society of Chemistry มีข้อมูลสมบัติธาตุ การใช้งาน และแนวโน้มของธาตุ เป็นภาษาอังกฤษ",
+    "url": "https://periodic-table.rsc.org/",
+    "tags": [
+      "เคมี",
+      "ม.1–6",
+      "สื่อปฏิสัมพันธ์",
+      "เครื่องมืออ้างอิง",
+      "ภาษาอังกฤษ (สื่อ)"
+    ],
+    "isOfficialSource": true
   }
 ];
