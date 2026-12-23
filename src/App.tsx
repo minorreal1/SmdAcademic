@@ -9,21 +9,13 @@ import { Search, ArrowUpRight, Menu, X, CalendarDays, Dna, FlaskConical, Atom,
   Calculator, Library, BookOpen, GraduationCap, Instagram, Mail, Moon, Sun, Cpu, Bookmark,
   Globe, Languages, Palette, HeartPulse } from "lucide-react";
 
-import { mathLinks, physicsLinks, chemistryLinks, biologyLinks, englishLinks } from "./data/externalLinks";
+import { examCatalog, artifactLabels, scopeLabels, originLabels, rightsLabels, type ExamArtifact, type ExamScope, type ExamOrigin } from "./data/examCatalog";
 import { portfolioLinks } from "./data/portfolioLinks";
 import { sourceLinks } from "./data/sourceLinks";
 import { approvedActivities, ActivityCategory, ActivityGrade, ActivityDiscipline } from "./data/activities";
 
 
 export default function App() {
-  const [localExternalLinks] = useState<any[]>([
-    ...mathLinks.map(l => ({ ...l, category: "คณิตศาสตร์" })),
-    ...physicsLinks.map(l => ({ ...l, category: "ฟิสิกส์" })),
-    ...chemistryLinks.map(l => ({ ...l, category: "เคมี" })),
-    ...biologyLinks.map(l => ({ ...l, category: "ชีววิทยา" })),
-    ...englishLinks.map(l => ({ ...l, category: "ภาษาอังกฤษ" }))
-  ]);
-
   const [localSourceLinks] = useState<any[]>(sourceLinks);
 
   function getGoogleDriveDirectLink(url: string | undefined): string | null {
@@ -92,6 +84,11 @@ export default function App() {
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [selectedSourceFilter, setSelectedSourceFilter] = useState("ทั้งหมด");
   const [selectedExamType, setSelectedExamType] = useState<string>("All");
+  const [examYear,setExamYear] = useState("All");
+  const [examScope,setExamScope] = useState("All");
+  const [examArtifact,setExamArtifact] = useState("All");
+  const [examOrigin,setExamOrigin] = useState("All");
+  const clearExamFilters = () => {setExamSearch("");setSelectedCategory("All");setSelectedExamType("All");setExamYear("All");setExamScope("All");setExamArtifact("All");setExamOrigin("All");setExamSavedOnly(false);};
   const [portfolioSearch, setPortfolioSearch] = useState("");
   const [selectedPortfolioTag, setSelectedPortfolioTag] = useState<string>("All");
   const getPortfolioStep = () => {
@@ -172,14 +169,9 @@ export default function App() {
     return matchesSearch && matchesTag;
   });
 
-  const examTypes = [
-    "All",
-    "NETSAT",
-    "สอวน. (POSN)",
-    "A-Level",
-    "อื่น ๆ",
-  ];
-
+  const examTypes = ["All","NETSAT","สอวน. (POSN)","A-Level","O-NET"];
+  const examYears = Array.from(new Set(examCatalog.flatMap(l=>l.year?[l.year.toString()]:[]))).sort((a,b)=>Number(b)-Number(a));
+  const activeExamFacets = [selectedCategory,selectedExamType,examYear,examScope,examArtifact,examOrigin].filter(v=>v!=="All").length+(examSavedOnly?1:0);
   const subjects = [
     {name:"คณิตศาสตร์", abbr:"MATH", icon:Calculator, tone:"math", aliases:["คณิต","คณิตศาสตร์","math"]},
     {name:"ฟิสิกส์", abbr:"PHYS", icon:Atom, tone:"physics", aliases:["ฟิสิกส์","physics","phys"]},
@@ -194,32 +186,39 @@ export default function App() {
     {name:"เทคโนโลยีและคอมพิวเตอร์", abbr:"TECH", icon:Cpu, tone:"", aliases:["เทคโนโลยี","คอมพิวเตอร์","วิทยาการคำนวณ","technology","coding","computer science"]},
     {name:"ศิลปะและการออกแบบ", abbr:"ART", icon:Palette, tone:"", aliases:["ศิลปะ","การออกแบบ","art","design"]},
     {name:"สุขศึกษาและสุขภาพ", abbr:"HEALTH", icon:HeartPulse, tone:"", aliases:["สุขศึกษา","สุขภาพ","health"]},
+    {name:"วิทยาศาสตร์ทั่วไป", abbr:"SCI", icon:Atom, tone:"", aliases:["วิทยาศาสตร์","วิทยาศาสตร์ทั่วไป","science","sci"]},
+    {name:"ภาษาต่างประเทศอื่น", abbr:"LANG",icon:Languages,tone:"", aliases:["ภาษาต่างประเทศ","ภาษาต่างประเทศอื่น","language"]},
   ];
   const normalize = (s: string) => s.normalize("NFKC").toLowerCase().trim().replace(/[\s.\-_]/g,"")
-    .replace(/เน็ตแซต|เน็ตแซท/g,"netsat").replace(/\bposn\b/g,"สอวน");
+    .replace(/เน็ตแซต|เน็ตแซท/g,"netsat").replace(/โอเน็ต|โอเน็ท/g,"onet").replace(/เอเลเวล|เอเลเวิล/g,"alevel").replace(/\bposn\b/g,"สอวน");
   const match = (q: string, values: (string | undefined)[]) => normalize(q) === "" ||
     normalize(values.filter(Boolean).join(" ")).includes(normalize(q));
-  function examKind(link: any) {
-    if (link.examTypes?.length) return link.examTypes[0];
-    const title = normalize(link.title);
-    if (title.includes("netsat")) return "NETSAT";
-    if (title.includes("สอวน") || title.includes("posn")) return "สอวน. (POSN)";
-    if (title.includes("alevel")) return "A-Level";
-    return "อื่น ๆ";
-  }
-  const filteredExternalLinks = localExternalLinks.filter((link) => {
-    const subject = subjects.find(s => s.name === link.category);
-    return (!examSavedOnly || bookmarks.includes("exam:"+link.id)) && match(examSearch,[link.title,link.description,link.category,...(subject?.aliases || []),...(link.tags || []),examKind(link)]) &&
-      (selectedCategory === "All" || link.category === selectedCategory || link.category === "รวมทุกวิชา") &&
-      (selectedExamType === "All" || examKind(link) === selectedExamType);
+  const exactExamQuery = ({netsat:"NETSAT",onet:"O-NET",alevel:"A-Level","สอวน":"สอวน. (POSN)"} as Record<string,string>)[normalize(examSearch)];
+  const filteredExternalLinks = examCatalog.filter(link => {
+    const aliases=learningSubjects.filter(s=>link.subjects.includes(s.name)).flatMap(s=>s.aliases);
+    return (!examSavedOnly||bookmarks.includes("exam:"+link.id)) &&
+      (selectedCategory==="All"||link.subjects.includes(selectedCategory)) &&
+      (selectedExamType==="All"||link.family===selectedExamType) &&
+      (examYear==="All"||(examYear==="unknown"?link.year===null:link.year===Number(examYear))) &&
+      (examScope==="All"||link.scope===examScope) &&
+      (examArtifact==="All"||link.artifacts.includes(examArtifact as ExamArtifact)) &&
+      (examOrigin==="All"||link.origin===examOrigin) &&
+      (exactExamQuery?link.family===exactExamQuery:match(examSearch,[link.title,link.description,link.family,link.publisher,...link.subjects,...aliases,
+        link.year?.toString(),link.collectionYears,...link.artifacts.map(a=>artifactLabels[a]),originLabels[link.origin],scopeLabels[link.scope]]));
   });
+  const mediaTypes=["ทั้งหมด","สรุปเนื้อหา","แบบฝึกหัด","บทเรียน / วิดีโอ","สื่อปฏิสัมพันธ์","บทความ","ใบงาน"];
   const filteredSourceLinks = localSourceLinks.filter((link) => {
     const tags: string[] = link.tags || [];
     const matching = learningSubjects.filter(s => tags.some(t => s.aliases.some(alias=>normalize(alias)===normalize(t))));
+    const multi=tags.includes("หลายวิชา");
     const typeMatch = selectedSourceFilter === "ทั้งหมด" ||
       (selectedSourceFilter === "สรุปเนื้อหา" && tags.some(t => t.includes("สรุป"))) ||
-      (selectedSourceFilter === "แบบฝึกหัด" && tags.some(t => /mock|จำลอง|ข้อสอบ|แบบฝึกหัด/i.test(t)));
-    return (!sourceSavedOnly || bookmarks.includes("source:"+link.id)) && typeMatch && (sourceSubject === "All" || matching.some(s => s.name === sourceSubject)) &&
+      (selectedSourceFilter === "แบบฝึกหัด" && tags.some(t => /mock|ข้อสอบ|แบบฝึกหัด|เฉลยโจทย์/i.test(t))) ||
+      (selectedSourceFilter === "บทเรียน / วิดีโอ" && (tags.some(t=>/บทเรียน|วิดีโอ|คลิป|ติว/.test(t))||/youtube\.com/.test(link.url))) ||
+      (selectedSourceFilter === "สื่อปฏิสัมพันธ์" && tags.some(t=>/สื่อปฏิสัมพันธ์|การทดลองจำลอง/.test(t))) ||
+      (selectedSourceFilter === "บทความ"&&tags.includes("บทความ")) ||
+      (selectedSourceFilter === "ใบงาน"&&tags.includes("ใบงาน"));
+    return (!sourceSavedOnly || bookmarks.includes("source:"+link.id)) && typeMatch && (sourceSubject === "All" || (sourceSubject==="หลายวิชา"?multi:multi||matching.some(s => s.name === sourceSubject))) &&
       match(searchTerm,[link.title,link.description,...tags,...matching.flatMap(s=>s.aliases)]);
   });
   const navs: {id: View; label:string; en:string}[] = [
@@ -244,7 +243,7 @@ export default function App() {
   }).sort((a,b)=>{const x=deadlineTime(a.deadline),y=deadlineTime(b.deadline);return x===null?(y===null?0:1):y===null?-1:x-y;});
   const thaiDate = (value:string) => new Intl.DateTimeFormat("th-TH",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Bangkok"}).format(new Date(value));
   const number = (v:number) => String(v).padStart(2,"0");
-  const subjectCounts = (name:string) => localExternalLinks.filter(l=>l.category===name).length;
+  const subjectCounts = (name:string) => examCatalog.filter(l=>l.subjects.includes(name)).length;
   const safeUrl = (value:string) => /^https?:\/\//i.test(value.trim()) ? value.trim() : undefined;
   const domain = (url:string) => { try {return new URL(url.trim()).hostname.replace(/^www\./,"");} catch {return "ลิงก์ภายนอก";} };
   const renderSearch = (value:string, change:(s:string)=>void, label:string) => (
@@ -253,14 +252,15 @@ export default function App() {
   const filter = (label:string, value:string, items:{value:string;label:string}[], set:(v:string)=>void) => (
     <fieldset className="filter-field"><legend>{label}</legend><div className="filter-options">{items.map(i=><button key={i.value} type="button" className="filter-chip" aria-pressed={value===i.value} onClick={()=>set(i.value)}>{i.label}</button>)}</div></fieldset>
   );
+  const selectFacet=(label:string,value:string,items:{value:string;label:string}[],set:(v:string)=>void)=><label className="exam-select"><span>{label}</span><select aria-label={label} value={value} onChange={e=>set(e.target.value)}>{items.map(i=><option key={i.value} value={i.value}>{i.label}</option>)}</select></label>;
   const renderHeading = (kicker:string,title:string,desc:string) => (
     <div className="page-heading"><div className="eyebrow">{kicker}</div><h1 tabIndex={-1}>{title}</h1><p>{desc}</p></div>
   );
   const empty = (reset:()=>void) => <div className="empty-state"><Search size={28}/><h2>ไม่พบรายการที่ตรงกับการค้นหา</h2><p>ลองใช้คำค้นหาอื่นหรือล้างตัวกรอง</p><button className="secondary-button" onClick={reset}>ล้างตัวกรองทั้งหมด</button></div>;
-  const subjectChoices = [{value:"All",label:"ทุกวิชา"},...subjects.map(s=>({value:s.name,label:s.name}))];
-  const learningChoices = [{value:"All",label:"ทุกวิชา"},...learningSubjects.map(s=>({value:s.name,label:s.name}))];
+  const subjectChoices = [{value:"All",label:"ทุกวิชา"},...learningSubjects.filter(s=>examCatalog.some(l=>l.subjects.includes(s.name))).map(s=>({value:s.name,label:s.name}))];
+  const learningChoices = [{value:"All",label:"ทุกวิชา"},{value:"หลายวิชา",label:"คลังหลายวิชา"},...learningSubjects.map(s=>({value:s.name,label:s.name}))];
   const routeItems = [
-    {id:"exams" as View, en:"EXAM ARCHIVE",title:"คลังข้อสอบ",desc:"ข้อสอบและเฉลยจากแหล่งต่าง ๆ สำหรับทบทวนก่อนสอบ",count:localExternalLinks.length,icon:Library},
+    {id:"exams" as View, en:"EXAM ARCHIVE",title:"คลังข้อสอบ",desc:"ข้อสอบและเฉลยจากแหล่งต่าง ๆ สำหรับทบทวนก่อนสอบ",count:examCatalog.length,icon:Library},
     {id:"source" as View,en:"LEARNING RESOURCES",title:"แหล่งเรียนรู้",desc:"สรุปเนื้อหา แบบฝึกหัด และช่องทางเรียนเพิ่มเติม",count:localSourceLinks.length,icon:BookOpen},
     {id:"activities" as View,en:"ACADEMIC ACTIVITIES",title:"กิจกรรมและการแข่งขัน",desc:"โอกาสเข้าร่วมกิจกรรมและการแข่งขันจาก SMD Academic",count:activeActivities.length,icon:CalendarDays},
     {id:"portfolio" as View,en:"STUDENT PORTFOLIOS",title:"พอร์ตตัวอย่าง",desc:"ผลงานรุ่นพี่จากหลากหลายสาขาและมหาวิทยาลัย",count:portfolioLinks.length,icon:GraduationCap},
@@ -283,29 +283,41 @@ export default function App() {
             <div className="eyebrow"><span className="status-dot"/> SMD LEADERSHIP 44 / ACADEMIC HUB</div>
             <h1 tabIndex={-1}>พื้นที่ของ<br/><em>การเรียนรู้</em><br className="hero-mobile-break"/> ที่เป็นของเรา</h1>
             <p>ข้อสอบ สรุปเนื้อหา และตัวอย่างพอร์ตจากรุ่นพี่ สำหรับทุกก้าวในการเตรียมสอบและศึกษาต่อ</p>
-            <button className="primary-button" onClick={()=>{setSelectedCategory("All");setExamSearch("");setSelectedExamType("All");setExamSavedOnly(false);goTo("exams");}}>เริ่มค้นหาข้อสอบ <ArrowUpRight size={19}/></button>
+            <button className="primary-button" onClick={()=>{clearExamFilters();goTo("exams");}}>เริ่มค้นหาข้อสอบ <ArrowUpRight size={19}/></button>
           </div>
           <div className="hero-index"><div className="hero-index-top"><span>THE STUDY INDEX</span><span>01 / 04</span></div><svg className="index-art" viewBox="0 0 340 166" role="img" aria-label="ภาพกราฟิกแนวสันหนังสือในห้องสมุด"><g fill="none" stroke="currentColor" strokeWidth="1.2"><path d="M38 134h264M58 120h56V28H58zM121 120h36V13h-36zM164 120h62V39h-62zM233 120h40l-13-88-40 8z"/><path d="M65 43h42m-42 8h42m-42 53h42m63-55h50m-50 7h50m-50 48h50M129 25h20m-20 82h20m99-60l18 4m-20 57l23-4"/><path d="M26 144h287" strokeDasharray="2 5"/></g><g fill="currentColor"><circle cx="85" cy="81" r="9"/><circle cx="195" cy="81" r="9"/><rect x="132" y="69" width="15" height="25"/></g></svg><div className="hero-index-bottom"><span>Wisdom grows<br/>with study.</span><div><strong>{number(routeItems.reduce((sum,i)=>sum+i.count,0))}</strong><small>รายการในคลัง</small></div></div></div>
         </section>
         <section className="home-section"><div className="section-heading"><div><div className="eyebrow">EXPLORE THE LIBRARY</div><h2>วันนี้อยากเรียนอะไร</h2></div><span>เลือกหมวดที่ต้องการ</span></div>
           <div className="route-grid">{routeItems.map((item,i)=><button className="route-card" key={item.id} onClick={()=>goTo(item.id)}><div className="route-card-top"><span>{number(i+1)} / {item.en}</span><item.icon size={26} strokeWidth={1.5}/></div><h3>{item.title}</h3><p>{item.desc}</p><div className="route-card-end"><span>{item.id==="activities"&&!item.count?"กำลังเตรียมรายการ":item.count+" รายการ"}</span><ArrowUpRight size={21}/></div></button>)}</div>
         </section>
-        <section className="home-section subject-section"><div className="section-heading"><div><div className="eyebrow">SUBJECT INDEX</div><h2>ค้นข้อสอบตามวิชา</h2></div><button className="text-button" onClick={()=>{setSelectedCategory("All");setExamSearch("");setSelectedExamType("All");setExamSavedOnly(false);goTo("exams")}}>ดูทั้งหมด <ArrowUpRight size={16}/></button></div><div className="subject-grid">{subjects.map(s=><button key={s.name} className={"subject-card "+s.tone} onClick={()=>{setExamSearch("");setSelectedExamType("All");setSelectedCategory(s.name);setExamSavedOnly(false);goTo("exams")}}><s.icon size={25} strokeWidth={1.6}/><span className="subject-abbr">{s.abbr}</span><strong>{s.name}</strong><small>{subjectCounts(s.name)} แหล่งข้อสอบ</small></button>)}</div></section>
+        <section className="home-section subject-section"><div className="section-heading"><div><div className="eyebrow">SUBJECT INDEX</div><h2>ค้นข้อสอบตามวิชา</h2></div><button className="text-button" onClick={()=>{clearExamFilters();goTo("exams")}}>ดูทั้งหมด <ArrowUpRight size={16}/></button></div><div className="subject-grid">{subjects.map(s=><button key={s.name} className={"subject-card "+s.tone} onClick={()=>{clearExamFilters();setSelectedCategory(s.name);goTo("exams")}}><s.icon size={25} strokeWidth={1.6}/><span className="subject-abbr">{s.abbr}</span><strong>{s.name}</strong><small>{subjectCounts(s.name)} แหล่งข้อสอบ</small></button>)}</div></section>
       </div>}
-      {currentView==="exams"&&<div className="page-enter catalog">
-        {renderHeading("01 / EXAM ARCHIVE","ค้นหาแหล่งข้อสอบ","ข้อสอบและเฉลยจากแหล่งต่าง ๆ แยกตามวิชาและสนามสอบ")}
-        <div className="catalog-layout">
-          <aside className="catalog-filters" aria-label="ตัวกรองข้อสอบ">{renderSearch(examSearch,setExamSearch,"ค้นหาข้อสอบ วิชา หรือสนามสอบ")}{filter("วิชา",selectedCategory,subjectChoices,setSelectedCategory)}{filter("สนามสอบ",selectedExamType,examTypes.map(v=>({value:v,label:v==="All"?"ทั้งหมด":v})),setSelectedExamType)}<button className="filter-chip saved-filter" aria-pressed={examSavedOnly} onClick={()=>setExamSavedOnly(v=>!v)}><Bookmark size={17}/> ที่บันทึกไว้ ({bookmarks.filter(k=>k.startsWith("exam:")).length})</button><small className="saved-note">บันทึกไว้เฉพาะเบราว์เซอร์นี้</small></aside>
-          <section className="catalog-results"><div className="result-bar"><strong aria-live="polite">{filteredExternalLinks.length} รายการ</strong><button className="text-button" onClick={()=>{setExamSearch("");setSelectedCategory("All");setSelectedExamType("All");setExamSavedOnly(false);}}>ล้างตัวกรอง</button></div>
-          {filteredExternalLinks.length===0?empty(()=>{setExamSearch("");setSelectedCategory("All");setSelectedExamType("All");setExamSavedOnly(false)}):<div className="result-list">{filteredExternalLinks.map((l,i)=>{const subject=subjects.find(s=>s.name===l.category);const Icon=subject?.icon||Library;return <div className="resource-row-with-save" key={l.id}><a className="resource-row" href={safeUrl(l.url)} target="_blank" rel="noopener noreferrer"><div className={"resource-symbol "+(subject?.tone||"")}><Icon size={26} strokeWidth={1.6}/></div><div className="resource-copy"><div className="resource-meta">{subject?.name||l.category} <span>·</span> {examKind(l)}</div><h2>{l.title}</h2><p>{l.description}</p><div className="resource-domain">{domain(l.url)}{l.isOfficialSource===true?" · แหล่งทางการ":""}</div></div><ArrowUpRight className="outbound" size={20}/></a>{bookmarkButton("exam:"+l.id,l.title)}</div>})}</div>}
-          <p className="catalog-note">เปิดลิงก์ไปยังแหล่งต้นทางภายนอก ควรตรวจสอบรายละเอียดและสิทธิ์การเข้าถึงก่อนใช้งาน</p></section>
+      {currentView==="exams"&&<div className="page-enter catalog exam-library">
+        {renderHeading("01 / EXAM LIBRARY","คลังข้อสอบ","ค้นข้อสอบ เฉลยคำตอบ ตัวอย่าง และโครงสร้างจากลิงก์ต้นทาง ไม่ใช่คลังดาวน์โหลดไฟล์ที่เผยแพร่ซ้ำ")}
+        <div className="exam-toolbar">{renderSearch(examSearch,setExamSearch,"ค้นหาข้อสอบ วิชา สนามสอบ หรือปี")}</div>
+        <div className="catalog-layout exam-layout">
+          <details className="exam-facets" open={window.innerWidth>=768}><summary>ตัวกรอง <span>{activeExamFacets?activeExamFacets+" ตัวกรอง":"เลือกตามต้องการ"} <span aria-hidden="true">⌄</span></span></summary><div className="exam-facet-grid">
+            {selectFacet("สนามสอบ",selectedExamType,examTypes.map(v=>({value:v,label:v==="All"?"ทั้งหมด":v})),setSelectedExamType)}
+            {selectFacet("วิชา",selectedCategory,subjectChoices,setSelectedCategory)}
+            {selectFacet("ปี พ.ศ.",examYear,[{value:"All",label:"ทุกปี"},{value:"unknown",label:"รวมหลายปี / ไม่ระบุปี"},...examYears.map(v=>({value:v,label:v}))],setExamYear)}
+            {selectFacet("รูปแบบรายการ",examScope,[{value:"All",label:"ทั้งหมด"},...Object.entries(scopeLabels).map(([value,label])=>({value,label}))],setExamScope)}
+            {selectFacet("ประเภทเอกสาร",examArtifact,[{value:"All",label:"ทั้งหมด"},...Object.entries(artifactLabels).map(([value,label])=>({value,label}))],setExamArtifact)}
+            {selectFacet("แหล่งที่มา",examOrigin,[{value:"All",label:"ทั้งหมด"},...Object.entries(originLabels).map(([value,label])=>({value,label}))],setExamOrigin)}
+            <button className="filter-chip saved-filter" aria-pressed={examSavedOnly} onClick={()=>setExamSavedOnly(v=>!v)}><Bookmark size={17}/> ที่บันทึกไว้ ({bookmarks.filter(k=>k.startsWith("exam:")).length})</button><small className="saved-note">บันทึกไว้เฉพาะเบราว์เซอร์นี้</small>
+          </div></details>
+          <section className="catalog-results"><div className="result-bar"><strong aria-live="polite">{filteredExternalLinks.length} แหล่ง / รายการ</strong><button className="text-button" onClick={clearExamFilters}>ล้างตัวกรอง</button></div>
+          {filteredExternalLinks.length===0?empty(clearExamFilters):<div className="result-list">{filteredExternalLinks.map(l=><div className="resource-row-with-save exam-list-row" key={l.id}><a className="resource-row" href={safeUrl(l.url)} target="_blank" rel="noopener noreferrer"><div className="resource-copy"><div className="exam-meta-line"><span className="exam-family">{l.family}</span><span>{l.year?"พ.ศ. "+l.year:"ไม่ระบุปีเดียว"}</span><span>{scopeLabels[l.scope]}</span></div><h2>{l.title}</h2><p>{l.description}</p>
+            <div className="exam-row-meta"><span className={l.origin==="official"?"exam-origin official":"exam-origin"}>{originLabels[l.origin]}</span><span>{l.publisher}</span><span>{rightsLabels[l.rights]}</span></div>
+            <div className="resource-tags exam-artifacts">{l.artifacts.map(a=><span key={a}>{artifactLabels[a]}</span>)}</div>
+            <div className="resource-domain">{l.subjects.length>2?l.subjects.slice(0,2).join(" · ")+" และอีก "+(l.subjects.length-2)+" วิชา":l.subjects.join(" · ")}{l.collectionYears?" · "+l.collectionYears:""}<br/>{domain(l.url)} · เปิดที่ต้นทาง</div></div><ArrowUpRight className="outbound" size={20}/></a>{bookmarkButton("exam:"+l.id,l.title)}</div>)}</div>}
+          <p className="catalog-note">นับตามลิงก์หรือคลัง ไม่ใช่จำนวนชุดข้อสอบจริง รายการรวมจากแหล่งอื่นคงรายละเอียดเดิมไว้และยังไม่ได้ตรวจเอกสารทีละชุด ไม่รับรองว่าเป็นข้อสอบทางการหรือได้รับอนุญาตให้เผยแพร่ซ้ำ</p></section>
         </div>
       </div>}
       {currentView==="source"&&<div className="page-enter catalog">
         {renderHeading("02 / LEARNING RESOURCES","แหล่งเรียนรู้","รวมสรุปเนื้อหา แบบฝึกหัด และช่องทางเรียนเพิ่มเติมตามวิชา")}
-        <div className="catalog-layout"><aside className="catalog-filters" aria-label="ตัวกรองแหล่งเรียนรู้">{renderSearch(searchTerm,setSearchTerm,"ค้นหาชื่อแหล่งเรียนรู้หรือวิชา")}{filter("วิชา",sourceSubject,learningChoices,setSourceSubject)}{filter("ประเภทสื่อ",selectedSourceFilter,["ทั้งหมด","สรุปเนื้อหา","แบบฝึกหัด"].map(v=>({value:v,label:v})),setSelectedSourceFilter)}<button className="filter-chip saved-filter" aria-pressed={sourceSavedOnly} onClick={()=>setSourceSavedOnly(v=>!v)}><Bookmark size={17}/> ที่บันทึกไว้ ({bookmarks.filter(k=>k.startsWith("source:")).length})</button><small className="saved-note">บันทึกไว้เฉพาะเบราว์เซอร์นี้</small></aside><section className="catalog-results"><div className="result-bar"><strong aria-live="polite">{filteredSourceLinks.length} รายการ</strong><button className="text-button" onClick={()=>{setSearchTerm("");setSourceSubject("All");setSelectedSourceFilter("ทั้งหมด");setSourceSavedOnly(false)}}>ล้างตัวกรอง</button></div>
+        <div className="catalog-layout"><aside className="catalog-filters" aria-label="ตัวกรองแหล่งเรียนรู้">{renderSearch(searchTerm,setSearchTerm,"ค้นหาชื่อแหล่งเรียนรู้หรือวิชา")}{filter("วิชา",sourceSubject,learningChoices,setSourceSubject)}{filter("ประเภทสื่อ",selectedSourceFilter,mediaTypes.map(v=>({value:v,label:v})),setSelectedSourceFilter)}<button className="filter-chip saved-filter" aria-pressed={sourceSavedOnly} onClick={()=>setSourceSavedOnly(v=>!v)}><Bookmark size={17}/> ที่บันทึกไว้ ({bookmarks.filter(k=>k.startsWith("source:")).length})</button><small className="saved-note">บันทึกไว้เฉพาะเบราว์เซอร์นี้</small></aside><section className="catalog-results"><div className="result-bar"><strong aria-live="polite">{filteredSourceLinks.length} รายการ</strong><button className="text-button" onClick={()=>{setSearchTerm("");setSourceSubject("All");setSelectedSourceFilter("ทั้งหมด");setSourceSavedOnly(false)}}>ล้างตัวกรอง</button></div>
         {filteredSourceLinks.length===0?empty(()=>{setSearchTerm("");setSourceSubject("All");setSelectedSourceFilter("ทั้งหมด");setSourceSavedOnly(false)}):<div className="result-list">{filteredSourceLinks.map(l=><div className="resource-row-with-save" key={l.id}><a className="resource-row" href={safeUrl(l.url)} target="_blank" rel="noopener noreferrer"><div className="resource-symbol"><BookOpen size={25} strokeWidth={1.6}/></div><div className="resource-copy"><h2>{l.title}</h2><p>{l.description}</p><div className="resource-tags">{l.tags?.map((t:string)=><span key={t}>{t}</span>)}</div><div className="resource-domain">{domain(l.url)}</div></div><ArrowUpRight className="outbound" size={20}/></a>{bookmarkButton("source:"+l.id,l.title)}</div>)}</div>}
-        <p className="catalog-note">เปิดลิงก์ไปยังแหล่งต้นทางภายนอก สิทธิ์และเงื่อนไขเป็นของเจ้าของเนื้อหาแต่ละแหล่ง</p></section></div>
+        <p className="catalog-note">คลังหลายวิชาแสดงร่วมในตัวกรองวิชาเพื่อไม่ให้พลาดแหล่งใหญ่ กรุณาตรวจวิชาที่มีในคลังต้นทาง เปิดลิงก์ไปยังแหล่งต้นทางภายนอก สิทธิ์และเงื่อนไขเป็นของเจ้าของเนื้อหาแต่ละแหล่ง</p></section></div>
       </div>}
       {currentView==="activities"&&<div className="page-enter catalog">
         {renderHeading("03 / ACADEMIC ACTIVITIES","กิจกรรมและการแข่งขัน","ค้นหากิจกรรมตามระดับชั้น ประเภท และกำหนดรับสมัคร")}
