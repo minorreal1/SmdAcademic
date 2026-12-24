@@ -811,5 +811,236 @@ export const sourceLinks: ExternalLinkItem[] = [
       "ข้อมูลเปิด"
     ],
     "isOfficialSource": true
+  },
+  {
+    "id": "review-s51",
+    "title": "NETSAT มข. | โครงสร้างข้อสอบรูปแบบเดิม",
+    "description": "โครงสร้างแยกรายวิชาเพื่อวางแผนอ่าน รูปแบบเดิม ไม่ใช่ข้อสอบเต็ม",
+    "url": "https://netsat.kku.ac.th/home/blueprint/",
+    "tags": [
+      "ภาษาไทย",
+      "ภาษาอังกฤษ",
+      "คณิตศาสตร์",
+      "วิทยาศาสตร์ทั่วไป",
+      "ฟิสิกส์",
+      "เคมี",
+      "ชีววิทยา",
+      "ม.4–6",
+      "NETSAT",
+      "โครงสร้างทางการ"
+    ],
+    "isOfficialSource": true
+  },
+  {
+    "id": "review-s52",
+    "title": "NETSAT มข. | โครงสร้างใหม่ 2/2570",
+    "description": "ประกาศรูปแบบข้อสอบ 7 วิชาสำหรับรอบ 2/2570 โดยเฉพาะ ไม่ใช้แทนเกณฑ์รอบก่อนและไม่ใช่คลังข้อสอบ",
+    "url": "https://netsat.kku.ac.th/home/new_netsat/",
+    "tags": [
+      "ภาษาไทย",
+      "ภาษาอังกฤษ",
+      "คณิตศาสตร์",
+      "วิทยาศาสตร์ทั่วไป",
+      "ฟิสิกส์",
+      "เคมี",
+      "ชีววิทยา",
+      "ม.4–6",
+      "NETSAT 2/2570",
+      "โครงสร้างทางการ"
+    ],
+    "isOfficialSource": true
+  },
+  {
+    "id": "review-s53",
+    "title": "myTCAS | TGAT2 การคิดอย่างมีเหตุผล",
+    "description": "ดูโจทย์ภาษา ตัวเลข มิติสัมพันธ์ และตรรกะ พร้อมตัวอย่างทางการและคำอธิบาย ไม่ใช่ข้อสอบเต็ม",
+    "url": "https://www.mytcas.com/blueprint/tgat2-92/",
+    "tags": [
+      "การคิดเชิงเหตุผล",
+      "ม.4–6",
+      "TGAT2",
+      "Blueprint",
+      "ตัวอย่างข้อสอบ",
+      "แบบฝึกหัด"
+    ],
+    "isOfficialSource": true
+  },
+  {
+    "id": "review-s54",
+    "title": "myTCAS | TPAT3 วิทยาศาสตร์ เทคโนโลยี และวิศวกรรมศาสตร์",
+    "description": "ตัวอย่างโจทย์เชิงตัวเลข มิติสัมพันธ์ กลศาสตร์ และการคิดเชิงวิทยาศาสตร์ ไม่ใช่ข้อสอบเต็ม",
+    "url": "https://www.mytcas.com/blueprint/tpat3-30/",
+    "tags": [
+      "วิทยาศาสตร์ทั่วไป",
+      "วิศวกรรม",
+      "ม.4–6",
+      "TPAT3",
+      "Blueprint",
+      "ตัวอย่างข้อสอบ",
+      "แบบฝึกหัด"
+    ],
+    "isOfficialSource": true
+  },
+  {
+    "id": "review-s55",
+    "title": "PISA Thailand สสวท. | คลังตัวอย่างข้อสอบเผยแพร่",
+    "description": "ตัวอย่างภาษาไทยที่เผยแพร่อย่างเป็นทางการ หลายเล่มมีเกณฑ์ให้คะแนน ฝึกอ่านและตีความสถานการณ์ ไม่ใช่ข้อสอบเข้ามหาวิทยาลัย",
+    "url": "https://pisathailand.ipst.ac.th/pisa/released-items/",
+    "tags": [
+      "คณิตศาสตร์",
+      "วิทยาศาสตร์ทั่วไป",
+      "การอ่าน",
+      "ม.ต้น–ม.4",
+      "อายุประมาณ 15 ปี",
+      "ตัวอย่างข้อสอบ",
+      "แบบฝึกหัด"
+    ],
+    "isOfficialSource": true
+  },
+  {
+    "id": "review-s56",
+    "title": "สสวท. | โจทย์ประยุกต์ pH และลอการิทึม",
+    "description": "PDF ตัวอย่างการรู้เรื่อง ม.ปลาย มีโจทย์ 2 ข้อจากสถานการณ์เดียวพร้อมแนวคิด ฝึกลอการิทึมในบริบทจริง",
+    "url": "https://www.ipst.ac.th/wp-content/uploads/2022/06/8905-mathtest.pdf",
+    "tags": [
+      "คณิตศาสตร์",
+      "เคมี",
+      "ม.4–6",
+      "แบบฝึกหัด",
+      "เฉลย"
+    ],
+    "isOfficialSource": true
+  },
+  {
+    "id": "review-s57",
+    "title": "myTCAS | A-Level 62 คณิตศาสตร์ประยุกต์ 2",
+    "description": "โครงสร้างด้านจำนวน พีชคณิต สถิติและความน่าจะเป็น มีตัวอย่าง 5 ข้อทั้งปรนัยและระบายตัวเลขพร้อมเฉลย ไม่ใช่ข้อสอบเต็ม",
+    "url": "https://www.mytcas.com/blueprint/a-level-62-math2/",
+    "tags": [
+      "คณิตศาสตร์",
+      "ม.4–6",
+      "A-Level Math2",
+      "Blueprint",
+      "ตัวอย่างข้อสอบ",
+      "แบบฝึกหัด"
+    ],
+    "isOfficialSource": true
+  },
+  {
+    "id": "review-s58",
+    "title": "ราชบัณฑิตยสภา | หลักเกณฑ์การเว้นวรรคภาษาไทย",
+    "description": "ตัวอย่างการเว้นวรรคในประโยครวม คำสันธาน ชื่อ และเครื่องหมาย ใช้ตรวจงานเขียนและทบทวนภาษาไทย ไม่ใช่แบบทดสอบ",
+    "url": "https://www.orst.go.th/iwfm_modal.asp?i=3529352MTG5813223326234222622&m=n",
+    "tags": [
+      "ภาษาไทย",
+      "ม.1–6",
+      "เครื่องมืออ้างอิง",
+      "คู่มือ"
+    ],
+    "isOfficialSource": true
+  },
+  {
+    "id": "review-s59",
+    "title": "Thai PBS | สารคดีจากรากสู่เรา",
+    "description": "ตอนเกี่ยวกับประวัติศาสตร์ ชุมชน และวัฒนธรรมไทย พร้อมคำอธิบายรายตอน เหมาะปูบริบทประกอบบทเรียน ไม่ใช่คอร์สติว",
+    "url": "https://www.thaipbs.or.th/program/JakRakSuRao",
+    "tags": [
+      "สังคมศึกษา",
+      "ประวัติศาสตร์",
+      "ม.1–6",
+      "สารคดี",
+      "บทเรียนวิดีโอ"
+    ],
+    "isOfficialSource": true
+  },
+  {
+    "id": "review-s60",
+    "title": "ม.บูรพา | สมดุลเคมีและกรด–เบส",
+    "description": "คอร์ส 12 ชั่วโมง มีแบบฝึกและทดสอบ ครอบคลุมสมดุล บัฟเฟอร์ และการไทเทรต ต้องสมัครบัญชีเพื่อเข้าเรียน",
+    "url": "https://mooc.buu.ac.th/courses/course-v1:BUU%2BSCIENCE009%2B2026/about",
+    "tags": [
+      "เคมี",
+      "ม.4–6",
+      "ทบทวนเข้ม",
+      "บทเรียน",
+      "แบบฝึกหัด",
+      "สมัครบัญชี"
+    ],
+    "isOfficialSource": true
+  },
+  {
+    "id": "review-s61",
+    "title": "มช. / Thai MOOC | ภาษาอังกฤษเพื่อการสื่อสาร",
+    "description": "ฝึกสื่อสารภาษาอังกฤษในสถานการณ์ใกล้ตัวและออกเสียง 10 ชั่วโมง ไม่ใช่คอร์สติวข้อสอบ ต้องสมัครบัญชีเพื่อเรียน",
+    "url": "https://www.thaimooc.ac.th/courses/CMU00085",
+    "tags": [
+      "ภาษาอังกฤษ",
+      "ม.1–6",
+      "บทเรียน",
+      "สมัครบัญชี"
+    ],
+    "isOfficialSource": true
+  },
+  {
+    "id": "review-s62",
+    "title": "University of Waterloo CEMC | ข้อสอบแข่งขันคณิตศาสตร์ [EN]",
+    "description": "ข้อสอบ Canadian Intermediate/Senior Math Contests และเฉลยแบบแสดงวิธีทำ ภาษาอังกฤษ ยากกว่าทบทวนในห้องเรียนทั่วไป",
+    "url": "https://cemc.uwaterloo.ca/resources/past-contests?contest_category=23",
+    "tags": [
+      "คณิตศาสตร์",
+      "ม.3–6",
+      "โจทย์เสริม",
+      "ข้อสอบเก่า",
+      "แบบฝึกหัด",
+      "เฉลย",
+      "ภาษาอังกฤษ (สื่อ)"
+    ],
+    "isOfficialSource": true
+  },
+  {
+    "id": "review-s63",
+    "title": "ChemCollective | Virtual Labs [EN]",
+    "description": "ซ้อมสโตอิชิโอเมทรี การเจือจาง และกรด–เบสในแล็บจำลอง แยกหัวข้อ ภาษาอังกฤษ ใช้คอมพิวเตอร์สะดวกกว่า",
+    "url": "https://chemcollective.org/vlabs",
+    "tags": [
+      "เคมี",
+      "ม.4–6",
+      "สื่อปฏิสัมพันธ์",
+      "แล็บจำลอง",
+      "แบบฝึกหัด",
+      "ภาษาอังกฤษ (สื่อ)"
+    ],
+    "isOfficialSource": true
+  },
+  {
+    "id": "review-s64",
+    "title": "YourGenome | พันธุศาสตร์สำหรับวัย 13–18 ปี [EN]",
+    "description": "สื่อ Wellcome Connecting Science เรื่อง DNA การจำลอง DNA และการสร้างโปรตีน พร้อมกิจกรรมเสริม ภาษาอังกฤษ",
+    "url": "https://www.yourgenome.org/students-and-teachers/resources-for-13-18-year-olds/",
+    "tags": [
+      "ชีววิทยา",
+      "ม.2–6",
+      "บทเรียน",
+      "แอนิเมชัน",
+      "กิจกรรม",
+      "ภาษาอังกฤษ (สื่อ)"
+    ],
+    "isOfficialSource": true
+  },
+  {
+    "id": "review-s65",
+    "title": "AAPT | F=ma และ USAPhO ข้อสอบฟิสิกส์ย้อนหลัง [EN]",
+    "description": "ข้อสอบและเฉลยที่ผู้จัดเผยแพร่ เริ่ม F=ma สำหรับกลศาสตร์ ส่วน USAPhO ยากกว่า NETSAT เหมาะฝึกเสริม",
+    "url": "https://www.aapt.org/physicsteam/PT-exams.cfm",
+    "tags": [
+      "ฟิสิกส์",
+      "ม.4–6",
+      "ระดับแข่งขัน",
+      "ข้อสอบเก่า",
+      "แบบฝึกหัด",
+      "เฉลย",
+      "ภาษาอังกฤษ (สื่อ)"
+    ],
+    "isOfficialSource": true
   }
 ];
