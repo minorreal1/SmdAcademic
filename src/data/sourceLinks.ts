@@ -573,5 +573,243 @@ export const sourceLinks: ExternalLinkItem[] = [
       "ภาษาอังกฤษ (สื่อ)"
     ],
     "isOfficialSource": true
+  },
+  {
+    "id": "review-s36",
+    "title": "CHULA MOOC สำหรับบุคคลทั่วไป",
+    "description": "คอร์สฟรีจากจุฬาฯ เช่น อังกฤษ พื้นฐานแคลคูลัส กฎหมาย การค้นคว้าและนำเสนอ สมัครบัญชีและเลือกคอร์สที่เปิดรับ",
+    "url": "https://mooc.chula.ac.th/learner/guest",
+    "tags": [
+      "หลายวิชา",
+      "ม.4–6",
+      "ก่อนมหาวิทยาลัย",
+      "บทเรียน",
+      "บทเรียนวิดีโอ",
+      "สมัครบัญชีฟรี"
+    ],
+    "isOfficialSource": true
+  },
+  {
+    "id": "review-s37",
+    "title": "ม.นเรศวร – Python สำหรับการคำนวณทางวิทยาศาสตร์",
+    "description": "Thai MOOC ภาษาไทย 8 ชม. Python, NumPy, SciPy, Matplotlib, SymPy เหมาะโครงงาน ไม่ต้องมีพื้นฐาน สมัครบัญชีฟรี",
+    "url": "https://www.thaimooc.ac.th/courses/NU00427",
+    "tags": [
+      "เทคโนโลยี",
+      "คณิตศาสตร์",
+      "ม.4–6",
+      "ผู้เริ่มต้น",
+      "บทเรียน",
+      "ลงมือทำ",
+      "Coding",
+      "สมัครบัญชีฟรี"
+    ],
+    "isOfficialSource": true
+  },
+  {
+    "id": "review-s38",
+    "title": "ม.นเรศวร – การออกแบบเพื่อคนทั้งมวล",
+    "description": "Thai MOOC ภาษาไทย 12 ชม. Universal Design วิเคราะห์ผู้ใช้งาน พื้นที่สาธารณะและผลิตภัณฑ์ ไม่ต้องมีพื้นฐาน สมัครบัญชีฟรี",
+    "url": "https://www.thaimooc.ac.th/courses/NU00429",
+    "tags": [
+      "ศิลปะ",
+      "ม.4–6",
+      "ผู้เริ่มต้น",
+      "บทเรียน",
+      "ลงมือทำ",
+      "Universal Design",
+      "สมัครบัญชีฟรี"
+    ],
+    "isOfficialSource": true
+  },
+  {
+    "id": "review-s39",
+    "title": "Tsinghua Chinese – XuetangX / Thai MOOC",
+    "description": "6 สัปดาห์ สนทนา อักษรจีน การฟัง วิดีโอและคำถามท้ายบท ต้องลงทะเบียน ไม่ใช่ข้อสอบ A-Level",
+    "url": "https://learn.thaimooc.ac.th/courses/course-v1:XUETANGX%2B00794%2B0/",
+    "tags": [
+      "ภาษาต่างประเทศ",
+      "ม.4–6",
+      "จีนเบื้องต้น",
+      "บทเรียน",
+      "แบบฝึกหัด",
+      "ภาษาจีน",
+      "สมัครบัญชี"
+    ],
+    "isOfficialSource": true
+  },
+  {
+    "id": "review-s40",
+    "title": "นามานุกรมวรรณคดีไทย – ศมส.",
+    "description": "ค้นวรรณคดี ผู้แต่ง ตัวละครและคำประกอบจากฐานข้อมูล ศูนย์มานุษยวิทยาสิรินธร มีแบบสำรวจการใช้ข้อมูล ไม่ใช่คลังโจทย์",
+    "url": "https://thailitdir.sac.or.th/",
+    "tags": [
+      "ภาษาไทย",
+      "ม.1–6",
+      "เครื่องมืออ้างอิง",
+      "บทความ",
+      "วรรณคดี"
+    ],
+    "isOfficialSource": true
+  },
+  {
+    "id": "review-s41",
+    "title": "ศิลปกรรมเอเชียตะวันออกเฉียงใต้ – ศมส.",
+    "description": "ค้นจิตรกรรม ประติมากรรม สถาปัตยกรรม พร้อมบริบทประวัติศาสตร์ อ่านที่ต้นทาง ไม่คัดลอกภาพไปเผยแพร่",
+    "url": "https://seaarts.sac.or.th/",
+    "tags": [
+      "ศิลปะ",
+      "สังคมศึกษา",
+      "ม.1–6",
+      "บทความ",
+      "ฐานข้อมูลภาพ",
+      "ประวัติศาสตร์"
+    ],
+    "isOfficialSource": true
+  },
+  {
+    "id": "review-s42",
+    "title": "Science House – อพวช.",
+    "description": "คลังวิทยาศาสตร์ภาษาไทย มีบทความ คลิป พอดแคสต์ อินโฟกราฟิก นิทรรศการ หมวดสรุปวิจัยยังไม่เปิด",
+    "url": "https://curiosity.nsm.or.th/science-house",
+    "tags": [
+      "วิทยาศาสตร์ทั่วไป",
+      "ม.1–6",
+      "บทความ",
+      "บทเรียนวิดีโอ",
+      "สื่อ",
+      "พอดแคสต์"
+    ],
+    "isOfficialSource": true
+  },
+  {
+    "id": "review-s43",
+    "title": "เรียนรู้กับกาชาด – คลังความรู้",
+    "description": "สื่อสภากาชาดไทยเรื่องสุขภาพ ปฐมพยาบาล CPR/AED และความปลอดภัย อ่านฟรี ไม่แทนการฝึกภาคปฏิบัติหรือใบอนุญาต",
+    "url": "https://learning.redcross.or.th/kms/knowledge_management",
+    "tags": [
+      "สุขศึกษาและสุขภาพ",
+      "ม.1–6",
+      "บทความ",
+      "สื่อ",
+      "สุขศึกษา",
+      "ปฐมพยาบาล"
+    ],
+    "isOfficialSource": true
+  },
+  {
+    "id": "review-s44",
+    "title": "ETDA Digital Citizen (EDC)",
+    "description": "สพธอ. ทักษะอินเทอร์เน็ตปลอดภัย รู้เท่าทันข้อมูลและความเป็นส่วนตัว มี e-learning และคู่มือ บางกิจกรรมต้องสมัคร",
+    "url": "https://www.etda.or.th/th/Our-Service/DigitalWorkforce/edc.aspx",
+    "tags": [
+      "เทคโนโลยี",
+      "ม.1–6",
+      "บทเรียน",
+      "แบบทดสอบ",
+      "คู่มือ",
+      "ความปลอดภัยดิจิทัล"
+    ],
+    "isOfficialSource": true
+  },
+  {
+    "id": "review-s45",
+    "title": "JF Minato – Japan Foundation",
+    "description": "คอร์สญี่ปุ่นเรียนเองที่ระบุ Free บางคอร์สอธิบายไทย ต้องมีบัญชีและเลือก Free เพราะบางคอร์สมีค่าใช้จ่าย",
+    "url": "https://minato-jf.jp/",
+    "tags": [
+      "ภาษาต่างประเทศ",
+      "ม.4–6",
+      "ญี่ปุ่น A1–A2+",
+      "บทเรียน",
+      "แบบฝึกหัด",
+      "ภาษาญี่ปุ่น",
+      "คอร์สฟรี",
+      "คอร์สอื่นอาจเสียเงิน"
+    ],
+    "isOfficialSource": true
+  },
+  {
+    "id": "review-s46",
+    "title": "Goethe-Institut – Practise German for free",
+    "description": "แบบฝึกฟรีตามระดับและหมวดเยาวชน มีเกมและสื่อฟัง บางบริการใช้บัญชี แยกจากคอร์สเสียเงินและการสอบใบรับรอง",
+    "url": "https://www.goethe.de/en/spr/ueb.html",
+    "tags": [
+      "ภาษาต่างประเทศ",
+      "ม.1–6",
+      "เยอรมัน A1–C2",
+      "แบบฝึกหัด",
+      "บทเรียนวิดีโอ",
+      "ภาษาเยอรมัน",
+      "แบบฝึกหัดฟรี"
+    ],
+    "isOfficialSource": true
+  },
+  {
+    "id": "review-s47",
+    "title": "Seeing Theory – Brown University archive",
+    "description": "ภาพจำลองเซต การนับ ความน่าจะเป็นแบบมีเงื่อนไข ตัวแปรสุ่ม การแจกแจงและถดถอย บางบทเกิน ม.ปลาย เว็บเก็บถาวร",
+    "url": "https://seeing-theory.brown.edu/",
+    "tags": [
+      "คณิตศาสตร์",
+      "ม.4–6",
+      "สถิติและความน่าจะเป็น",
+      "ภาษาอังกฤษ (สื่อ)",
+      "สื่อปฏิสัมพันธ์",
+      "สถิติ",
+      "ความน่าจะเป็น"
+    ],
+    "isOfficialSource": true
+  },
+  {
+    "id": "review-s48",
+    "title": "MIT BLOSSOMS Video Library",
+    "description": "วิดีโอ STEM ระดับมัธยมจาก MIT เช่น ลำดับ ความน่าจะเป็น ATP และโมล บางกิจกรรมออกแบบใช้ในห้องเรียน",
+    "url": "https://web.mit.edu/blossoms/videos/",
+    "tags": [
+      "คณิตศาสตร์",
+      "วิทยาศาสตร์ทั่วไป",
+      "ม.4–6",
+      "ภาษาอังกฤษ (สื่อ)",
+      "บทเรียนวิดีโอ",
+      "กิจกรรม",
+      "STEM"
+    ],
+    "isOfficialSource": true
+  },
+  {
+    "id": "review-s49",
+    "title": "NASA – Learning Resources Grades 9–12",
+    "description": "สื่ออวกาศ โลก และ STEM ระดับ Grades 9–12 ภาษาอังกฤษ บางโอกาสหรือกิจกรรมมีเงื่อนไขเฉพาะ",
+    "url": "https://www.nasa.gov/learning-resources/for-students-grades-9-12/",
+    "tags": [
+      "วิทยาศาสตร์ทั่วไป",
+      "เทคโนโลยี",
+      "ม.3–6 โดยประมาณ",
+      "ภาษาอังกฤษ (สื่อ)",
+      "บทความ",
+      "กิจกรรม",
+      "สื่อ",
+      "STEM"
+    ],
+    "isOfficialSource": true
+  },
+  {
+    "id": "review-s50",
+    "title": "Data.go.th – ศูนย์กลางข้อมูลเปิดภาครัฐ",
+    "description": "สพร. รวมข้อมูลไทยด้านสถิติ สังคม เศรษฐกิจ สิ่งแวดล้อม ใช้ทำกราฟ/โครงงาน ตรวจปี แหล่งข้อมูล และเงื่อนไขแต่ละชุด",
+    "url": "https://data.go.th/",
+    "tags": [
+      "คณิตศาสตร์",
+      "สังคมศึกษา",
+      "เทคโนโลยี",
+      "ม.4–6",
+      "โครงงาน",
+      "ชุดข้อมูล",
+      "เครื่องมืออ้างอิง",
+      "สถิติ",
+      "ข้อมูลเปิด"
+    ],
+    "isOfficialSource": true
   }
 ];
