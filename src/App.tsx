@@ -4,6 +4,7 @@
  */
 
 import React, { useState, useEffect, useRef } from "react";
+import {CircleUserRound} from "lucide-react";import Account from "./Account";
 import bookArt from "./assets/shelf-book.svg";
 const brandLogo = "/smd-mark.svg";
 import { Search, ArrowUpRight, Menu, X, CalendarDays, Dna, FlaskConical, Atom,
@@ -54,6 +55,15 @@ export default function App() {
     const name = window.location.hash.slice(1).split("?")[0];
     return ["search", "exams", "source", "about", "portfolio", "activities"].includes(name) ? name as View : "home";
   };
+  const accountButton=useRef<HTMLButtonElement>(null);
+  const [accountOpen,setAccountOpen]=useState(false);
+  const [wide,setWide]=useState(()=>window.matchMedia("(min-width:768px)").matches);
+  useEffect(()=>{
+    const query=window.matchMedia("(min-width:768px)");
+    const update=()=>setWide(query.matches);
+    query.addEventListener("change",update);
+    return ()=>query.removeEventListener("change",update);
+  },[]);
   const [currentView, setCurrentView] = useState<View>(readView);
   const previousView = useRef(currentView);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -117,7 +127,7 @@ export default function App() {
 
   const [isDarkMode, setIsDarkMode] = useState(() => {
     if (typeof window !== "undefined") {
-      const savedTheme = localStorage.getItem("theme");
+      let savedTheme:string=null;try{savedTheme=localStorage.getItem("theme")}catch{}
       if (savedTheme) {
         return savedTheme === "dark";
       }
@@ -130,10 +140,10 @@ export default function App() {
     const root = window.document.documentElement;
     if (isDarkMode) {
       root.classList.add("dark");
-      localStorage.setItem("theme", "dark");
+      try{localStorage.setItem("theme","dark")}catch{}
     } else {
       root.classList.remove("dark");
-      localStorage.setItem("theme", "light");
+      try{localStorage.setItem("theme","light")}catch{}
     }
   }, [isDarkMode]);
 
@@ -273,9 +283,9 @@ export default function App() {
       <a className="skip-link" href="#main-content" onClick={e=>{e.preventDefault();document.getElementById("main-content")?.focus();}}>ข้ามไปยังเนื้อหา</a>
       <header className="site-header" onKeyDown={e=>{if(e.key==="Escape"&&isMobileMenuOpen){e.preventDefault();setIsMobileMenuOpen(false);menuButton.current?.focus();}}}>
         <div className="header-inner">
-          <button className="brand" onClick={()=>goTo("home")} aria-label="SMD Academic หน้าหลัก"><img src={brandLogo} className="brand-logo" alt="" aria-hidden/><span><strong>SMD Academic</strong><small>Hope and Dream</small></span></button>
-          <nav aria-label="เมนูหลัก" className="desktop-nav">{navs.map(n=><a href={"#"+n.id} key={n.id} aria-current={currentView===n.id?"page":undefined} onClick={e=>{e.preventDefault();goTo(n.id);}}>{n.en==="Sources"?"Resources":n.en}</a>)}</nav>
-          <div className="header-actions"><button className="icon-button theme-button" onClick={()=>setIsDarkMode(!isDarkMode)} aria-label={isDarkMode?"เปิดโหมดสว่าง":"เปิดโหมดมืด"}>{isDarkMode?<Sun size={21}/>:<Moon size={21}/>}</button><button ref={menuButton} className="icon-button mobile-menu" aria-label={isMobileMenuOpen?"ปิดเมนู":"เปิดเมนู"} aria-expanded={isMobileMenuOpen} aria-controls="mobile-navigation" onClick={()=>setIsMobileMenuOpen(!isMobileMenuOpen)}>{isMobileMenuOpen?<X/>:<Menu/>}</button></div>
+          <button className="brand" onClick={()=>goTo("home")} aria-label="SMD Academic หน้าหลัก"><img src={brandLogo} className="brand-logo" alt="" aria-hidden/><span><strong>SMD Academic</strong></span></button>
+          <nav aria-label="เมนูหลัก" className="desktop-nav">{navs.map(n=><a href={"#"+n.id} key={n.id} aria-current={currentView===n.id?"page":undefined} onClick={e=>{e.preventDefault();goTo(n.id);}}>{n.label}</a>)}</nav>
+          <div className="header-actions"><button ref={accountButton} aria-label="บัญชีของฉัน" title="บัญชีของฉัน" aria-haspopup="dialog" className="icon-button" onClick={()=>{setIsMobileMenuOpen(false);setAccountOpen(true)}}><CircleUserRound size={22}/></button><button className="icon-button theme-button" onClick={()=>setIsDarkMode(!isDarkMode)} aria-label={isDarkMode?"เปิดโหมดสว่าง":"เปิดโหมดมืด"}>{isDarkMode?<Sun size={21}/>:<Moon size={21}/>}</button><button ref={menuButton} className="icon-button mobile-menu" aria-label={isMobileMenuOpen?"ปิดเมนู":"เปิดเมนู"} aria-expanded={isMobileMenuOpen} aria-controls="mobile-navigation" onClick={()=>setIsMobileMenuOpen(!isMobileMenuOpen)}>{isMobileMenuOpen?<X/>:<Menu/>}</button></div>
         </div>
         {isMobileMenuOpen&&<nav id="mobile-navigation" className="mobile-nav" aria-label="เมนูมือถือ">{navs.map(n=><a href={"#"+n.id} key={n.id} aria-current={currentView===n.id?"page":undefined} onClick={e=>{e.preventDefault();goTo(n.id);}}>{n.label}<span>{n.en}</span></a>)}</nav>}
       </header>
@@ -285,8 +295,8 @@ export default function App() {
           <div className="shelf-stage">
             <div className="shelf-lead">
               <p className="eyebrow"><span className="shelf-line"/> SATIT MODINDANG</p>
-              <h1 tabIndex={-1} lang="en">The Study <em>Shelf.</em></h1>
-              <p className="shelf-desc">ชั้นหนังสือของชาวมอดินแดง<br/>ค้นเรื่องที่อยากเรียน หรือเลือกข้อสอบไว้ลองทำ</p>
+              <h1 tabIndex={-1} lang="en">A new era<br/>of <em>learning.</em></h1>
+              <p className="shelf-desc">ทบทวนบทเรียน ฝึกทำข้อสอบ<br/>และค้นหากิจกรรมที่ใช่ในที่เดียว</p>
               <form className="shelf-search" onSubmit={e=>{e.preventDefault();startSearch(homeQuery)}}><Search size={22} aria-hidden/><input type="search" aria-label="ค้นแหล่งเรียนและข้อสอบ" placeholder="ค้นวิชา แหล่งเรียน หรือข้อสอบ" value={homeQuery} onChange={e=>setHomeQuery(e.target.value)}/><button type="submit" aria-label="ค้นหา"><ArrowRight size={21}/></button></form>
               <div className="shelf-examples"><span>ลองค้น</span>{["NETSAT","ชีววิทยา","โครงงาน"].map(q=><button key={q} onClick={()=>startSearch(q)}>{q}</button>)}</div>
             </div>
@@ -294,21 +304,21 @@ export default function App() {
           </div>
         </section>
         <section className="shelf-paths" aria-label="เลือกสิ่งที่อยากทำ">{[routeItems[1],routeItems[0],routeItems[2],routeItems[3]].map((item,i)=><button key={item.id} className="shelf-path" onClick={()=>goTo(item.id)}><span className="shelf-path-icon"><item.icon size={33} strokeWidth={1.4}/></span><span><strong lang="en">{["Resources","Exams","Activities","Portfolio"][i]}</strong><small>{["ค้นแหล่งเรียน","ข้อสอบและเฉลย","ติดตามกิจกรรม","แฟ้มผลงานรุ่นพี่"][i]}</small></span></button>)}</section>
-        <section className="shelf-picker"><div className="section-heading"><div><div className="eyebrow">ON THE SHELF</div><h2 lang="en">Where to start.</h2><p>เลือกสิ่งที่อยากลองเรียนจากคลังของเรา</p></div><button className="text-button" onClick={()=>{setSearchTerm("");goTo("source")}}>ดูแหล่งเรียนทั้งหมด <ChevronRight size={17}/></button></div>
+        <section className="shelf-picker"><div className="section-heading"><div><div className="eyebrow">EDITOR’S PICKS</div><h2>วันนี้อยากฝึกอะไร</h2></div><button className="text-button" onClick={()=>{setSearchTerm("");goTo("source")}}>ดูแหล่งเรียนทั้งหมด <ChevronRight size={17}/></button></div>
           <div className="shelf-picks">{[
-            ["review-s15","EXPERIMENT","ลองเปลี่ยนตัวแปร","สื่อจำลองเพื่อทดลองฟิสิกส์ เคมี และคณิตศาสตร์","source"],
-            ["official-alevel-math1-blueprint","EXAM PREP","รู้ก่อนว่าออกอะไร","ดูโครงสร้างและตัวอย่างโจทย์คณิตศาสตร์ประยุกต์ 1 จากผู้จัดสอบ","exam"],
+            ["review-s15","EXPERIMENT","ทดลองวิทย์ผ่านจอ","สื่อจำลองเพื่อทดลองฟิสิกส์ เคมี และคณิตศาสตร์","source"],
+            ["official-alevel-math1-blueprint","EXAM PREP","วางแผนอ่าน A-Level คณิต 1","ดูโครงสร้างและตัวอย่างโจทย์คณิตศาสตร์ประยุกต์ 1 จากผู้จัดสอบ","exam"],
             ["review-s14","LANGUAGES","ฝึกอังกฤษทีละทักษะ","เลือกบทอ่าน คลิปฟัง หรือแบบฝึกสั้น ๆ สำหรับวัยมัธยม","source"]
           ].map(([id,kind,title,desc,type])=>{const r=(type==="exam"?examCatalog:localSourceLinks).find(x=>x.id===id);if(!r)return null;return <a key={id} className="shelf-pick" href={safeUrl(r.url)} target="_blank" rel="noopener noreferrer"><span className="eyebrow">{kind}</span><h3>{title}</h3><p>{desc}</p><span className="text-button">{r.title} <ArrowUpRight size={16}/></span></a>})}</div>
         </section>
-        <section className="shelf-subjects subject-section"><div className="section-heading"><div><div className="eyebrow">EXAM INDEX</div><h2 lang="en">Browse by subject.</h2><p>เลือกวิชาเพื่อค้นข้อสอบและเอกสาร</p></div><button className="text-button" onClick={()=>{clearExamFilters();goTo("exams")}}>ดูทั้งหมด <ChevronRight size={16}/></button></div><div className="subject-grid">{subjects.map(s=><button key={s.name} className={"subject-card "+s.tone} onClick={()=>{clearExamFilters();setSelectedCategory(s.name);goTo("exams")}}><s.icon size={25} strokeWidth={1.5}/><strong>{s.name}</strong><small>{subjectCounts(s.name)} แหล่งข้อสอบ</small></button>)}</div></section>
+        <section className="shelf-subjects subject-section"><div className="section-heading"><div><div className="eyebrow">EXAM INDEX</div><h2>ข้อสอบแยกตามวิชา</h2></div><button className="text-button" onClick={()=>{clearExamFilters();goTo("exams")}}>ดูทั้งหมด <ChevronRight size={16}/></button></div><div className="subject-grid">{subjects.map(s=><button key={s.name} className={"subject-card "+s.tone} onClick={()=>{clearExamFilters();setSelectedCategory(s.name);goTo("exams")}}><s.icon size={25} strokeWidth={1.5}/><strong>{s.name}</strong><small>{subjectCounts(s.name)} แหล่งข้อสอบ</small></button>)}</div></section>
       </div>}
-      {currentView==="search"&&<div className="page-enter catalog">{renderHeading("SEARCH THE SHELF","Search results","ค้นแหล่งเรียนและเอกสารการสอบได้ในที่เดียว")}<div className="exam-toolbar">{renderSearch(homeQuery,(q)=>{setHomeQuery(q);history.replaceState(null,"","#search?q="+encodeURIComponent(q))},"ค้นวิชา แหล่งเรียน หรือข้อสอบ")}</div><div className="result-bar"><strong aria-live="polite">{crossSearch.length} รายการ</strong><button className="text-button" onClick={()=>{setHomeQuery("");history.replaceState(null,"","#search")}}>ล้างคำค้น</button></div>{!crossSearch.length?empty(()=>setHomeQuery("")):<div className="result-list">{crossSearch.map(l=><div className="resource-row-with-save" key={l.kind+":"+l.id}><a className="resource-row" href={safeUrl(l.url)} target="_blank" rel="noopener noreferrer"><div className="resource-copy"><div className="resource-meta">{l.kind==="exam"?"EXAM DOCUMENT":"LEARNING RESOURCE"}</div><h2>{l.title}</h2><p>{l.description}</p><div className="resource-tags">{l.details.map((t:string)=><span key={t}>{t}</span>)}</div><div className="resource-domain">{domain(l.url)} · เปิดที่ต้นทาง</div></div><ArrowUpRight className="outbound" size={20}/></a>{bookmarkButton(l.kind+":"+l.id,l.title)}</div>)}</div>}</div>}
+      {currentView==="search"&&<div className="page-enter catalog">{renderHeading("SEARCH","ผลการค้นหา","ค้นแหล่งเรียนและเอกสารการสอบได้ในที่เดียว")}<div className="exam-toolbar">{renderSearch(homeQuery,(q)=>{setHomeQuery(q);history.replaceState(null,"","#search?q="+encodeURIComponent(q))},"ค้นวิชา แหล่งเรียน หรือข้อสอบ")}</div><div className="result-bar"><strong aria-live="polite">{crossSearch.length} รายการ</strong><button className="text-button" onClick={()=>{setHomeQuery("");history.replaceState(null,"","#search")}}>ล้างคำค้น</button></div>{!crossSearch.length?empty(()=>{setHomeQuery("");history.replaceState(null,"","#search")}):<div className="result-list">{crossSearch.map(l=><div className="resource-row-with-save" key={l.kind+":"+l.id}><a className="resource-row" href={safeUrl(l.url)} target="_blank" rel="noopener noreferrer"><div className="resource-copy"><div className="resource-meta">{l.kind==="exam"?"EXAM DOCUMENT":"LEARNING RESOURCE"}</div><h2>{l.title}</h2><p>{l.description}</p><div className="resource-tags">{l.details.map((t:string)=><span key={t}>{t}</span>)}</div><div className="resource-domain">{domain(l.url)} · เปิดที่ต้นทาง</div></div><ArrowUpRight className="outbound" size={20}/></a>{bookmarkButton(l.kind+":"+l.id,l.title)}</div>)}</div>}</div>}
       {currentView==="exams"&&<div className="page-enter catalog exam-library">
-        {renderHeading("01 / EXAM LIBRARY","Exam Archive","ค้นข้อสอบ เฉลยคำตอบ ตัวอย่าง และโครงสร้างจากลิงก์ต้นทาง ไม่ใช่คลังดาวน์โหลดไฟล์ที่เผยแพร่ซ้ำ")}
+        {renderHeading("EXAM ARCHIVE","คลังข้อสอบ","เลือกสนามสอบหรือวิชา แล้วเปิดข้อสอบ เฉลย และโครงสร้างข้อสอบจากต้นทาง")}
         <div className="exam-toolbar">{renderSearch(examSearch,setExamSearch,"ค้นหาข้อสอบ วิชา สนามสอบ หรือปี")}</div>
         <div className="catalog-layout exam-layout">
-          <details className="exam-facets" open={window.innerWidth>=768}><summary>ตัวกรอง <span>{activeExamFacets?activeExamFacets+" ตัวกรอง":"เลือกตามต้องการ"} <span aria-hidden="true">⌄</span></span></summary><div className="exam-facet-grid">
+          <details className="exam-facets" open={wide}><summary>ตัวกรอง <span>{activeExamFacets?activeExamFacets+" ตัวกรอง":"เลือกตามต้องการ"} <span aria-hidden="true">⌄</span></span></summary><div className="exam-facet-grid">
             {selectFacet("สนามสอบ",selectedExamType,examTypes.map(v=>({value:v,label:v==="All"?"ทั้งหมด":v})),setSelectedExamType)}
             {selectFacet("วิชา",selectedCategory,subjectChoices,setSelectedCategory)}
             {selectFacet("ปี พ.ศ.",examYear,[{value:"All",label:"ทุกปี"},{value:"unknown",label:"รวมหลายปี / ไม่ระบุปี"},...examYears.map(v=>({value:v,label:v}))],setExamYear)}
@@ -326,25 +336,26 @@ export default function App() {
         </div>
       </div>}
       {currentView==="source"&&<div className="page-enter catalog">
-        {renderHeading("02 / LEARNING RESOURCES","Resource Library","รวมสรุปเนื้อหา แบบฝึกหัด และช่องทางเรียนเพิ่มเติมตามวิชา")}
+        {renderHeading("LEARNING RESOURCES","แหล่งเรียนรู้","รวมสรุปเนื้อหา แบบฝึกหัด และช่องทางเรียนเพิ่มเติมตามวิชา")}
         <div className="catalog-layout"><aside className="catalog-filters" aria-label="ตัวกรองแหล่งเรียนรู้">{renderSearch(searchTerm,setSearchTerm,"ค้นหาชื่อแหล่งเรียนรู้หรือวิชา")}{selectFacet("วิชา",sourceSubject,learningChoices,setSourceSubject)}{selectFacet("ระดับชั้น",sourceGrade,[{value:"All",label:"ทุกระดับ"},{value:"lower",label:"ม.ต้น"},{value:"upper",label:"ม.ปลาย"}],setSourceGrade)}{selectFacet("ประเภทสื่อ",selectedSourceFilter,mediaTypes.map(v=>({value:v,label:v})),setSelectedSourceFilter)}<button className="filter-chip saved-filter" aria-pressed={sourceSavedOnly} onClick={()=>setSourceSavedOnly(v=>!v)}><Bookmark size={17}/> ที่บันทึกไว้ ({bookmarks.filter(k=>k.startsWith("source:")).length})</button><small className="saved-note">บันทึกไว้เฉพาะเบราว์เซอร์นี้</small></aside><section className="catalog-results"><div className="result-bar"><strong aria-live="polite">{filteredSourceLinks.length} รายการ</strong><button className="text-button" onClick={()=>{setSearchTerm("");setSourceSubject("All");setSourceGrade("All");setSelectedSourceFilter("ทั้งหมด");setSourceSavedOnly(false)}}>ล้างตัวกรอง</button></div>
         {filteredSourceLinks.length===0?empty(()=>{setSearchTerm("");setSourceSubject("All");setSourceGrade("All");setSelectedSourceFilter("ทั้งหมด");setSourceSavedOnly(false)}):<div className="result-list">{filteredSourceLinks.map(l=><div className="resource-row-with-save" key={l.id}><a className="resource-row" href={safeUrl(l.url)} target="_blank" rel="noopener noreferrer"><div className="resource-symbol"><BookOpen size={25} strokeWidth={1.6}/></div><div className="resource-copy"><h2>{l.title}</h2><p>{l.description}</p><div className="resource-tags">{l.tags?.map((t:string)=><span key={t}>{t}</span>)}</div><div className="resource-domain">{("isOfficialSource" in l && l.isOfficialSource)?"แหล่งผู้เผยแพร่ · ":""}{domain(l.url)}</div></div><ArrowUpRight className="outbound" size={20}/></a>{bookmarkButton("source:"+l.id,l.title)}</div>)}</div>}
         <p className="catalog-note">คลังหลายวิชาแสดงร่วมในตัวกรองวิชาเพื่อไม่ให้พลาดแหล่งใหญ่ กรุณาตรวจวิชาที่มีในคลังต้นทาง เปิดลิงก์ไปยังแหล่งต้นทางภายนอก สิทธิ์และเงื่อนไขเป็นของเจ้าของเนื้อหาแต่ละแหล่ง</p></section></div>
       </div>}
       {currentView==="activities"&&<ActivitiesView bookmarks={bookmarks} toggleBookmark={toggleBookmark}/>}
       {currentView==="portfolio"&&<div className="page-enter catalog">
-        {renderHeading("04 / STUDENT PORTFOLIOS","Student Portfolios","รวมแฟ้มสะสมผลงานของรุ่นพี่จากหลากหลายสาขาและมหาวิทยาลัย")}
+        {renderHeading("PORTFOLIO","พอร์ตตัวอย่าง","ดูวิธีที่รุ่นพี่แต่ละคณะเลือกผลงานและเล่าเรื่องของตัวเอง")}
         <div className="portfolio-controls">{renderSearch(portfolioSearch,setPortfolioSearch,"ค้นหาสาขาหรือมหาวิทยาลัย")}{filter("สาขาและมหาวิทยาลัย",selectedPortfolioTag,allPortfolioTags.map(v=>({value:v,label:v==="All"?"ทั้งหมด":v})),setSelectedPortfolioTag)}</div>
         <div className="result-bar"><strong aria-live="polite">{filteredPortfolioLinks.length} ผลงาน</strong><button className="text-button" onClick={()=>{setPortfolioSearch("");setSelectedPortfolioTag("All")}}>ล้างตัวกรอง</button></div>
         {filteredPortfolioLinks.length===0?empty(()=>{setPortfolioSearch("");setSelectedPortfolioTag("All")}):<><div className="portfolio-grid">{filteredPortfolioLinks.slice(0,portfolioLimit).map((l,i)=><article className="portfolio-card" key={l.id}><div className="portfolio-cover"><div className="cover-fallback" aria-hidden><GraduationCap size={52} strokeWidth={1.2}/><span>PORTFOLIO</span></div>{l.coverImageUrl&&<img src={getGoogleDriveDirectLink(l.coverImageUrl)||undefined} alt="ปกแฟ้มสะสมผลงาน" loading="lazy" referrerPolicy="no-referrer" onError={e=>{e.currentTarget.style.display="none"}}/>}</div><div className="portfolio-copy"><div className="resource-tags">{l.tags.map(t=><span key={t}>{t}</span>)}</div><h2>{l.ownerName||"เจ้าของผลงาน"}</h2>{l.ownerFullName&&<p>{l.ownerFullName}</p>}<p>{l.targetFacultyAndUni}</p><a className="secondary-button" href={safeUrl(l.url)} target="_blank" rel="noopener noreferrer">ดูพอร์ต <ArrowUpRight size={16}/></a></div></article>)}</div>{filteredPortfolioLinks.length>portfolioLimit&&<button className="secondary-button load-more" onClick={()=>setPortfolioLimit(p=>p+getPortfolioStep())}>โหลดเพิ่มเติม</button>}</>}
         <section className="additional-section"><div className="section-heading"><div><div className="eyebrow">FURTHER READING</div><h2>แหล่งเพิ่มเติม</h2></div></div><div className="result-list">{additionalPortfolioSources.map(l=><a key={l.id} className="resource-row" href={l.url} target="_blank" rel="noopener noreferrer"><div className="resource-copy"><h2>{l.title}</h2><p>{l.description}</p><div className="resource-domain">{("isOfficialSource" in l && l.isOfficialSource)?"แหล่งผู้เผยแพร่ · ":""}{domain(l.url)}</div></div><ArrowUpRight className="outbound" size={20}/></a>)}</div></section>
       </div>}
       {currentView==="about"&&<div className="page-enter about-page">
-        {renderHeading("SMD LEADERSHIP 44","About SMD Academic","พื้นที่แบ่งปันความรู้สำหรับทุกคนที่กำลังเตรียมพร้อมสู่การศึกษาต่อ")}
-        <section className="about-letter"><p>พวกเราพร้อมที่จะช่วยทุกคนในการเตรียมความพร้อมสำหรับการสอบในสนามต่าง ๆ และการศึกษาต่อในระดับอุดมศึกษา</p><p>เพราะพวกเราเชื่อว่าปลายทางไม่ได้ยากอย่างที่คิด หากมีเข็มทิศนำทางที่ดี พวกเราพร้อมที่จะเป็นเข็มทิศให้ทุกคน</p><blockquote>Rise while they rest.</blockquote></section>
+        {renderHeading("SMD LEADERSHIP 44","เกี่ยวกับ SMD Academic","พื้นที่แบ่งปันความรู้สำหรับทุกคนที่กำลังเตรียมพร้อมสู่การศึกษาต่อ")}
+        <section className="about-letter"><p>เราเป็นทีมฝ่ายวิชาการของสาธิตมอดินแดง เรารวบรวมข้อสอบ แหล่งเรียนรู้ และพอร์ตของรุ่นพี่ไว้ให้เพื่อน ๆ เลือกใช้ตามวิชาที่กำลังอ่านและคณะที่สนใจ</p><p>ถ้าเจอลิงก์ที่เปิดไม่ได้ หรือมีแหล่งเรียนดี ๆ ที่อยากแบ่งปัน ส่งมาให้ทีมได้เลย</p></section>
         <section className="additional-section"><div className="section-heading"><h2>ติดต่อเรา</h2></div><div className="result-list"><a className="resource-row" href="https://forms.gle/hTcHcqe53K5iifR68" target="_blank" rel="noopener noreferrer"><div className="resource-copy"><h2>ส่งความคิดเห็น</h2><p>แจ้งปัญหา ข้อเสนอ หรือสิ่งที่อยากให้พวกเราทำ</p></div><ArrowUpRight className="outbound" size={20}/></a><a className="resource-row" href="https://instagram.com/smdacademic" target="_blank" rel="noopener noreferrer"><Instagram/><div className="resource-copy"><h2>Instagram</h2><p>@smdacademic</p></div><ArrowUpRight className="outbound" size={20}/></a><a className="resource-row" href="mailto:smdacademic44@gmail.com"><Mail/><div className="resource-copy"><h2>อีเมล</h2><p>smdacademic44@gmail.com</p></div><ArrowUpRight className="outbound" size={20}/></a></div></section>
       </div>}
       </main>
+      {accountOpen && <Account onClose={()=>{setAccountOpen(false);requestAnimationFrame(()=>accountButton.current?.focus())}} saved={bookmarks} onSaved={setBookmarks}/>}
       <footer className="site-footer"><div className="footer-inner"><span>© SMD Academic <small>เว็บไซต์ฝ่ายวิชาการของ SMD</small></span><div><a href="https://forms.gle/hTcHcqe53K5iifR68" target="_blank" rel="noopener noreferrer">Feedback</a><a href="https://instagram.com/smdacademic" target="_blank" rel="noopener noreferrer" aria-label="Instagram SMD Academic"><Instagram size={21}/></a></div></div></footer>
     </div>
   );
