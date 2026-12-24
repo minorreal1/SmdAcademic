@@ -74,7 +74,7 @@ export const sourceLinks: ExternalLinkItem[] = [
   {
     "id": "review-s01",
     "title": "สสวท. Project 14",
-    "description": "บทเรียนวิดีโอตามหลักสูตรจาก สสวท. ครอบคลุมชีววิทยา เคมี ฟิสิกส์ และคณิตศาสตร์ สำหรับ ม.1–6",
+    "description": "เลือก ม.1–6 แล้วเปิดบทเรียนคณิตศาสตร์หรือวิทยาศาสตร์ตามบทในหนังสือ สสวท. หยุดคลิปก่อนเฉลยเพื่อลองทำเอง",
     "url": "https://proj14.ipst.ac.th/",
     "tags": [
       "คณิตศาสตร์",
@@ -270,7 +270,7 @@ export const sourceLinks: ExternalLinkItem[] = [
   {
     "id": "review-s14",
     "title": "British Council LearnEnglish Teens",
-    "description": "บทเรียนไวยากรณ์และแบบฝึกภาษาอังกฤษระดับ B1–B2 จาก British Council LearnEnglish Teens",
+    "description": "เลือกไวยากรณ์ระดับ B1–B2 จากคลิปบทสนทนา อ่านคำอธิบาย แล้วตรวจความเข้าใจด้วยแบบฝึกหัดภาษาอังกฤษ",
     "url": "https://learnenglishteens.britishcouncil.org/grammar/b1-b2-grammar",
     "tags": [
       "ภาษาอังกฤษ",
@@ -432,7 +432,7 @@ export const sourceLinks: ExternalLinkItem[] = [
   {
     "id": "review-s26",
     "title": "Cambridge English Activities",
-    "description": "กิจกรรมภาษาอังกฤษจาก Cambridge English เลือกฝึกตามระดับ ทักษะ และระยะเวลา เหมาะฝึก Grammar, Vocabulary, Reading และ Listening",
+    "description": "เลือกทักษะ เช่น ฟังหรืออ่าน แล้วกรองตามระดับและเวลาที่มี ลองกิจกรรมสั้นก่อนขยับไปโจทย์ที่ยาวขึ้น",
     "url": "https://www.cambridgeenglish.org/learning-english/activities-for-learners/",
     "tags": [
       "ภาษาอังกฤษ",
@@ -884,7 +884,7 @@ export const sourceLinks: ExternalLinkItem[] = [
   {
     "id": "review-s55",
     "title": "PISA Thailand สสวท. | คลังตัวอย่างข้อสอบเผยแพร่",
-    "description": "ตัวอย่างภาษาไทยที่เผยแพร่อย่างเป็นทางการ หลายเล่มมีเกณฑ์ให้คะแนน ฝึกอ่านและตีความสถานการณ์ ไม่ใช่ข้อสอบเข้ามหาวิทยาลัย",
+    "description": "ฝึกอ่านสถานการณ์จากข้อสอบ PISA แบบกระดาษ เลือกชุดที่สนใจแล้วเทียบเหตุผลกับเกณฑ์ให้คะแนนเมื่อมีให้ ไม่ใช่ชุดสอบเข้ามหาวิทยาลัย",
     "url": "https://pisathailand.ipst.ac.th/pisa/released-items/",
     "tags": [
       "คณิตศาสตร์",
