@@ -5,7 +5,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import bookArt from "./assets/shelf-book.svg";
-import brandLogo from "./data/icon/SmdAcademic.png";
+const brandLogo = "/smd-mark.svg";
 import { Search, ArrowUpRight, Menu, X, CalendarDays, Dna, FlaskConical, Atom,
   Calculator, Library, BookOpen, GraduationCap, Instagram, Mail, Moon, Sun, Cpu, Bookmark,
   Globe, Languages, Palette, HeartPulse, ArrowRight, ChevronRight } from "lucide-react";
@@ -13,7 +13,9 @@ import { Search, ArrowUpRight, Menu, X, CalendarDays, Dna, FlaskConical, Atom,
 import { examCatalog, artifactLabels, scopeLabels, originLabels, rightsLabels, type ExamArtifact, type ExamScope, type ExamOrigin } from "./data/examCatalog";
 import { portfolioLinks } from "./data/portfolioLinks";
 import { sourceLinks } from "./data/sourceLinks";
-import { approvedActivities, ActivityCategory, ActivityGrade, ActivityDiscipline } from "./data/activities";
+import ActivitiesView from "./ActivitiesView";
+import { approvedActivities } from "./data/activities";
+import { releaseActivities } from "./activityCalendar";
 
 
 // Only explicitly listed Thai secondary levels; range overlap is intentional.
@@ -64,7 +66,7 @@ export default function App() {
   const [bookmarks,setBookmarks] = useState<string[]>(()=>{
     try {
       const data: unknown = JSON.parse(localStorage.getItem("smd-academic-bookmarks-v1") || "[]");
-      return Array.isArray(data) ? data.filter((v):v is string=>typeof v==="string" && /^(exam|source):[a-zA-Z0-9_-]+$/.test(v)) : [];
+      return Array.isArray(data) ? data.filter((v):v is string=>typeof v==="string" && /^(exam|source|activity):[a-zA-Z0-9_-]+$/.test(v)) : [];
     } catch {return []}
   });
   const [examSavedOnly,setExamSavedOnly] = useState(false);
@@ -79,11 +81,6 @@ export default function App() {
   const [examSearch, setExamSearch] = useState("");
   const [sourceSubject, setSourceSubject] = useState("All");
   const [sourceGrade,setSourceGrade] = useState("All");
-  const [activitySearch, setActivitySearch] = useState("");
-  const [activityGrade, setActivityGrade] = useState("All");
-  const [activityCategory, setActivityCategory] = useState("All");
-  const [activityDiscipline,setActivityDiscipline] = useState("All");
-  const [activityDeadline, setActivityDeadline] = useState("All");
   const goTo = (view: View) => {
     setCurrentView(view);
     setIsMobileMenuOpen(false);
@@ -248,22 +245,6 @@ export default function App() {
     {id:"source",label:"แหล่งเรียนรู้",en:"Sources"},{id:"activities",label:"กิจกรรม",en:"Activities"},{id:"portfolio",label:"พอร์ตตัวอย่าง",en:"Portfolio"},
     {id:"about",label:"เกี่ยวกับเรา",en:"About"},
   ];
-  const activityCategories: ActivityCategory[] = ["การแข่งขัน","ค่าย","ทุนการศึกษา","กิจกรรมวิชาการ","อื่น ๆ"];
-  const activityDisciplines: ActivityDiscipline[] = ["วิทยาศาสตร์และคณิตศาสตร์","แพทยศาสตร์และสุขภาพ","เทคโนโลยีและวิศวกรรม","ภาษาและมนุษยศาสตร์","สังคมศาสตร์","ธุรกิจและเศรษฐศาสตร์","ศิลปะและการออกแบบ","สหวิทยาการ"];
-  const activityGrades: ActivityGrade[] = ["ม.1","ม.2","ม.3","ม.4","ม.5","ม.6"];
-  const deadlineTime = (value:string|undefined) => {const t=value?Date.parse(value):NaN;return Number.isFinite(t)?t:null;};
-  const activeActivities = approvedActivities.filter(a=>a.status==="published");
-  const filteredActivities = activeActivities.filter(a=>{
-    const timestamp=deadlineTime(a.deadline);
-    const dateKnown = timestamp!==null;
-    const open = timestamp!==null && timestamp >= Date.now();
-    return match(activitySearch,[a.title,a.organizer,a.description,a.category,a.discipline,...a.grades]) &&
-      (activityGrade==="All"||a.grades.includes(activityGrade as ActivityGrade)) &&
-      (activityCategory==="All"||a.category===activityCategory) &&
-      (activityDiscipline==="All"||a.discipline===activityDiscipline) &&
-      (activityDeadline==="All"||(activityDeadline==="open"&&open)||(activityDeadline==="unknown"&&!dateKnown)||(activityDeadline==="closed"&&dateKnown&&!open));
-  }).sort((a,b)=>{const x=deadlineTime(a.deadline),y=deadlineTime(b.deadline);return x===null?(y===null?0:1):y===null?-1:x-y;});
-  const thaiDate = (value:string) => new Intl.DateTimeFormat("th-TH",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Bangkok"}).format(new Date(value));
   const number = (v:number) => String(v).padStart(2,"0");
   const subjectCounts = (name:string) => examCatalog.filter(l=>l.subjects.includes(name)).length;
   const safeUrl = (value:string) => /^https?:\/\//i.test(value.trim()) ? value.trim() : undefined;
@@ -284,7 +265,7 @@ export default function App() {
   const routeItems = [
     {id:"exams" as View, en:"EXAM ARCHIVE",title:"คลังข้อสอบ",desc:"ข้อสอบและเฉลยจากแหล่งต่าง ๆ สำหรับทบทวนก่อนสอบ",count:examCatalog.length,icon:Library},
     {id:"source" as View,en:"LEARNING RESOURCES",title:"แหล่งเรียนรู้",desc:"สรุปเนื้อหา แบบฝึกหัด และช่องทางเรียนเพิ่มเติม",count:localSourceLinks.length,icon:BookOpen},
-    {id:"activities" as View,en:"ACADEMIC ACTIVITIES",title:"กิจกรรมและการแข่งขัน",desc:"โอกาสเข้าร่วมกิจกรรมและการแข่งขันจาก SMD Academic",count:activeActivities.length,icon:CalendarDays},
+    {id:"activities" as View,en:"ACADEMIC ACTIVITIES",title:"กิจกรรมและการแข่งขัน",desc:"โอกาสเข้าร่วมกิจกรรมและการแข่งขันจาก SMD Academic",count:releaseActivities(approvedActivities,Date.now()).length,icon:CalendarDays},
     {id:"portfolio" as View,en:"STUDENT PORTFOLIOS",title:"พอร์ตตัวอย่าง",desc:"ผลงานรุ่นพี่จากหลากหลายสาขาและมหาวิทยาลัย",count:portfolioLinks.length,icon:GraduationCap},
   ];
   return (
@@ -350,12 +331,7 @@ export default function App() {
         {filteredSourceLinks.length===0?empty(()=>{setSearchTerm("");setSourceSubject("All");setSourceGrade("All");setSelectedSourceFilter("ทั้งหมด");setSourceSavedOnly(false)}):<div className="result-list">{filteredSourceLinks.map(l=><div className="resource-row-with-save" key={l.id}><a className="resource-row" href={safeUrl(l.url)} target="_blank" rel="noopener noreferrer"><div className="resource-symbol"><BookOpen size={25} strokeWidth={1.6}/></div><div className="resource-copy"><h2>{l.title}</h2><p>{l.description}</p><div className="resource-tags">{l.tags?.map((t:string)=><span key={t}>{t}</span>)}</div><div className="resource-domain">{("isOfficialSource" in l && l.isOfficialSource)?"แหล่งผู้เผยแพร่ · ":""}{domain(l.url)}</div></div><ArrowUpRight className="outbound" size={20}/></a>{bookmarkButton("source:"+l.id,l.title)}</div>)}</div>}
         <p className="catalog-note">คลังหลายวิชาแสดงร่วมในตัวกรองวิชาเพื่อไม่ให้พลาดแหล่งใหญ่ กรุณาตรวจวิชาที่มีในคลังต้นทาง เปิดลิงก์ไปยังแหล่งต้นทางภายนอก สิทธิ์และเงื่อนไขเป็นของเจ้าของเนื้อหาแต่ละแหล่ง</p></section></div>
       </div>}
-      {currentView==="activities"&&<div className="page-enter catalog">
-        {renderHeading("03 / ACADEMIC ACTIVITIES","Activities","ค้นหากิจกรรมตามระดับชั้น ประเภท และกำหนดรับสมัคร")}
-        <div className="catalog-layout"><aside className="catalog-filters" aria-label="ตัวกรองกิจกรรม">{renderSearch(activitySearch,setActivitySearch,"ค้นหากิจกรรมหรือผู้จัด")}{filter("ระดับชั้น",activityGrade,[{value:"All",label:"ทั้งหมด"},...activityGrades.map(v=>({value:v,label:v}))],setActivityGrade)}{filter("ประเภทกิจกรรม",activityCategory,[{value:"All",label:"ทั้งหมด"},...activityCategories.map(v=>({value:v,label:v}))],setActivityCategory)}{filter("สาขา",activityDiscipline,[{value:"All",label:"ทั้งหมด"},...activityDisciplines.map(v=>({value:v,label:v}))],setActivityDiscipline)}{filter("กำหนดรับสมัคร",activityDeadline,[{value:"All",label:"ทั้งหมด"},{value:"open",label:"ยังไม่ถึงกำหนด"},{value:"closed",label:"พ้นกำหนดแล้ว"},{value:"unknown",label:"ไม่ระบุวัน"}],setActivityDeadline)}</aside><section className="catalog-results"><div className="result-bar"><strong aria-live="polite">{filteredActivities.length} กิจกรรม</strong><button className="text-button" onClick={()=>{setActivitySearch("");setActivityGrade("All");setActivityCategory("All");setActivityDiscipline("All");setActivityDeadline("All")}}>ล้างตัวกรอง</button></div>
-        {!activeActivities.length?<div className="empty-state activity-empty"><CalendarDays size={32}/><h2>กำลังเตรียมคลังกิจกรรม</h2><p>ยังไม่มีรายการที่เผยแพร่ผ่านคลังนี้ ติดตามประกาศเดิมได้ทาง Instagram ของ SMD Academic</p><a className="secondary-button" href="https://instagram.com/smdacademic" target="_blank" rel="noopener noreferrer">ดู Instagram <ArrowUpRight size={17}/></a><small>ขณะนี้ยังไม่ได้เชื่อมข้อมูลอัตโนมัติ</small></div>:!filteredActivities.length?empty(()=>{setActivitySearch("");setActivityGrade("All");setActivityCategory("All");setActivityDiscipline("All");setActivityDeadline("All")}):<div className="result-list">{filteredActivities.map(a=><article className="resource-row" key={a.id}><div className="resource-symbol"><CalendarDays size={24}/></div><div className="resource-copy"><div className="resource-meta">{a.category} · {a.discipline} · {a.organizer}</div><h2>{a.title}</h2><p>{a.description}</p><div className="resource-tags">{a.grades.map(g=><span key={g}>{g}</span>)}</div><div className="resource-domain">{deadlineTime(a.deadline)!==null?"กำหนดรับสมัคร "+thaiDate(a.deadline!):"ไม่ระบุกำหนดรับสมัคร"}</div><div className="activity-links"><a className="secondary-button" href={safeUrl(a.officialUrl)} target="_blank" rel="noopener noreferrer">แหล่งทางการ <ArrowUpRight size={16}/></a>{a.instagramUrl&&<a className="secondary-button" href={safeUrl(a.instagramUrl)} target="_blank" rel="noopener noreferrer">โพสต์ SMD <ArrowUpRight size={16}/></a>}</div></div></article>)}</div>}
-        <p className="catalog-note">ตรวจสอบเงื่อนไขและกำหนดการจากผู้จัดโดยตรงก่อนสมัคร</p></section></div>
-      </div>}
+      {currentView==="activities"&&<ActivitiesView bookmarks={bookmarks} toggleBookmark={toggleBookmark}/>}
       {currentView==="portfolio"&&<div className="page-enter catalog">
         {renderHeading("04 / STUDENT PORTFOLIOS","Student Portfolios","รวมแฟ้มสะสมผลงานของรุ่นพี่จากหลากหลายสาขาและมหาวิทยาลัย")}
         <div className="portfolio-controls">{renderSearch(portfolioSearch,setPortfolioSearch,"ค้นหาสาขาหรือมหาวิทยาลัย")}{filter("สาขาและมหาวิทยาลัย",selectedPortfolioTag,allPortfolioTags.map(v=>({value:v,label:v==="All"?"ทั้งหมด":v})),setSelectedPortfolioTag)}</div>
